@@ -1,6 +1,6 @@
 ---
 name: rtk-setup
-description: Inspect or install Rust Token Killer (RTK); configure, verify, or remove its Cursor or Codex integration, including after external updates. Use rtk-update for version upgrades of an existing installation.
+description: Inspect or install Rust Token Killer (RTK); configure, verify, or remove its Grok Build (formerly Cursor) or Codex integration, including after external updates. Use rtk-update for version upgrades of an existing installation.
 ---
 
 # RTK Setup

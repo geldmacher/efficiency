@@ -4,7 +4,7 @@ Apply this procedure on every requested RTK internet update in the Efficiency de
 
 The RTK update request in this source context includes the affected instruction maintenance. Inspect the installed help and official release deltas from the previously documented version to the selected target. Compare current host documentation when the integration protocol changed. Evaluate the smallest affected surface:
 
-- `rtk-setup` and `rtk-update` entrypoints, shared lifecycle/integration guidance, Cursor/Codex references and processor fixtures;
+- `rtk-setup` and `rtk-update` entrypoints, shared lifecycle/integration guidance, Grok Build (`references/cursor.md`) and Codex references and processor fixtures;
 - `rtk-filter-design` command coverage, custom filter schema, trust and output fidelity;
 - `efficiency/references/rtk-evidence.md` tracking and evidence interpretation;
 - `install-new-release-from-repo` optional RTK inspection/offer and permission boundaries;

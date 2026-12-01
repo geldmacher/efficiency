@@ -2,7 +2,7 @@
 
 [Back to Efficiency](../README.md) · [Usage and examples](usage.md)
 
-Install and update Efficiency from the latest stable [GitHub Release](https://github.com/geldmacher/efficiency/releases/latest). Choose the manual steps or copy a prompt for your agent. These paths use the released package for Cursor, Codex, or OpenCode 2.1.2; no repository checkout or build is needed.
+Install and update Efficiency from the latest stable [GitHub Release](https://github.com/geldmacher/efficiency/releases/latest). Choose the manual steps or copy a prompt for your agent. These paths use the released package for Grok Build desktop (formerly Cursor), Codex, or OpenCode 2.1.2; no repository checkout or build is needed.
 
 - Install for the first time: [manually](#manual-installation) or [with your agent](#installation-prompt)
 - Update Efficiency: [manually](#manual-update) or [with the update skill](#update-with-your-agent)
@@ -13,25 +13,27 @@ Install and update Efficiency from the latest stable [GitHub Release](https://gi
 
 ## Before you start
 
-You need **Cursor, Codex, or OpenCode 2.1.2** (`@opencode/cli`, not the `opencode-ai` 1.x package), **Node.js 22 or newer**, and GitHub HTTPS access. Git, npm packages, RTK, and the GitHub CLI are not required for release installation.
+You need **Grok Build, Codex, or OpenCode 2.1.2** (`@opencode/cli`, not the `opencode-ai` 1.x package), **Node.js 22 or newer**, and GitHub HTTPS access. Git, npm packages, RTK, and the GitHub CLI are not required for release installation.
+
+Grok Build desktop, renamed from Cursor on 2026-11-30, still uses the Cursor plugin layout. The release host key is `cursor`. The manifest stays `.cursor-plugin/plugin.json`. The install path stays `~/.cursor/plugins/local/geldmacher-efficiency` on macOS and Linux and `%USERPROFILE%\.cursor\plugins\local\geldmacher-efficiency` on Windows. Rules, skills, hook events, and `${CURSOR_PLUGIN_ROOT}` stay on that layout. The archive name stays `geldmacher-efficiency-cursor-v<version>.zip`. On macOS the desktop app may be `/Applications/Grok Build.app`, `~/Applications/Grok Build.app`, or an existing `/Applications/Cursor.app`. Installation uses the home plugin directory above. The Grok Build Terminal UI (`grok`) loads `.grok/plugins/` and `~/.grok/plugins/` and is not a release host.
 
 After a successful agent-driven Efficiency update, the skill checks optional RTK installation and the latest stable RTK version. If missing, it offers installation and integration through `rtk-setup`; if outdated, it offers the update and integration through `rtk-update`. Only your explicit acceptance permits RTK or global configuration changes. Declining, a failed lookup, or an RTK failure does not undo the successful plugin update. See [RTK usage](usage.md#reduce-terminal-output-with-rtk-optional) for a direct update request.
 
-The installer has packages for Cursor, Codex, and OpenCode and defaults to the app in which you make the request. The same helper supports macOS, Linux, and Windows; this does not mean every app and OS combination has been tested. Other Agent Plugins clients have no supported release archive. OpenCode 1.x is not a supported host.
+The installer has packages for Grok Build (`cursor`), Codex, and OpenCode and defaults to the app in which you make the request. The same helper supports macOS, Linux, and Windows; this does not mean every app and OS combination has been tested. Other Agent Plugins clients have no supported release archive. OpenCode 1.x is not a supported host.
 
 ## Install for the first time
 
 ### Manual installation
 
 1. Open the [latest stable GitHub Release](https://github.com/geldmacher/efficiency/releases/latest) and note its version.
-2. Download the package for your app: `geldmacher-efficiency-cursor-v<version>.zip`, `geldmacher-efficiency-codex-v<version>.zip`, or `geldmacher-efficiency-opencode-v<version>.zip`. Download `SHA256SUMS` and `provenance.json` from that same release into the same new directory. GitHub's **Source code** archives are development sources, not installable plugin packages. Extra checksum lines for the other hosts are expected.
+2. Download the package for your app: `geldmacher-efficiency-cursor-v<version>.zip` for Grok Build, `geldmacher-efficiency-codex-v<version>.zip`, or `geldmacher-efficiency-opencode-v<version>.zip`. Download `SHA256SUMS` and `provenance.json` from that same release into the same new directory. GitHub's **Source code** archives are development sources, not installable plugin packages. Extra checksum lines for the other hosts are expected.
 3. [Verify the download](#manual-verified-download) before extracting it into a temporary directory.
-4. Follow the [Cursor](#cursor), [Codex](#codex), or [OpenCode](#opencode) procedure to place the complete package at its installation path and finish the app's installation steps.
+4. Follow the [Grok Build](#grok-build), [Codex](#codex), or [OpenCode](#opencode) procedure to place the complete package at its installation path and finish the app's installation steps.
 5. [Confirm activation](#finish-installation) in the reloaded app or a new task. Keep the downloaded release files with the version so they are available for later recovery.
 
 ### Installation prompt
 
-Paste this request into Cursor, Codex, or OpenCode:
+Paste this request into Grok Build, Codex, or OpenCode:
 
 ```text
 Install the latest stable Efficiency release from
@@ -52,7 +54,7 @@ You do not need to run the technical steps later in this guide yourself when the
 1. Download the latest stable package for your app, `SHA256SUMS`, and `provenance.json` together, then [verify the download](#manual-verified-download).
 2. Preserve any local changes you want to keep separately. Replacing the plugin directory removes the previous directory and does not retain a copy.
 3. Extract the new archive into a temporary directory. Replace the installed source with its complete `geldmacher-efficiency` directory at the same path; do not merge files from different versions.
-4. Finish the update for your app: [reload Cursor](#cursor), or [refresh/reinstall Efficiency in Codex](#codex) and verify the refreshed cache version before starting a new task. For Codex, preserve the existing Marketplace entry and its source path.
+4. Finish the update for your app: [reload Grok Build](#grok-build), or [refresh/reinstall Efficiency in Codex](#codex) and verify the refreshed cache version before starting a new task. For Codex, preserve the existing Marketplace entry and its source path.
 
 If an update fails, follow [recovery and rollback](#conflicts-and-recovery). To have download checks and installation handled for you, use the update skill below.
 
@@ -60,10 +62,10 @@ If an update fails, follow [recovery and rollback](#conflicts-and-recovery). To 
 
 If you already have Efficiency 3.3.0 or newer, use its installed update skill.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
-/install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for Cursor.
+/install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for Grok Build.
 ```
 
 **Codex:**
@@ -88,9 +90,9 @@ To inspect an update without installing it, replace the request with “Preview 
 
 ### Update from Efficiency 3.6.0 through 3.10.0
 
-Those installed helpers accept only provenance schema 1. Since Efficiency 3.11.0, `provenance.json` is schema 2 so one document can name the Cursor, Codex, and OpenCode archives. The old helper requires `schema` to be 1, `targets` to be exactly `cursor` and `codex`, and `published_assets` to be exactly those two archives plus `RELEASE_NOTES.md`, `provenance.json`, and `SHA256SUMS`. It therefore rejects a current release before it replaces any files. The installation is left unchanged, and no backup is created.
+Those installed helpers accept only provenance schema 1. Since Efficiency 3.11.0, `provenance.json` is schema 2 so one document can name the `cursor`, `codex`, and `opencode` archives. The `cursor` archive is the Grok Build desktop package. The old helper requires `schema` to be 1, `targets` to be exactly `cursor` and `codex`, and `published_assets` to be exactly those two archives plus `RELEASE_NOTES.md`, `provenance.json`, and `SHA256SUMS`. It therefore rejects a current release before it replaces any files. The installation is left unchanged, and no backup is created.
 
-OpenCode packages began at 3.11.0, so they already accept schema 2. Cursor and Codex installs from 3.11.0 through 4.0.3 do too, including a release that also ships `provenance.schema1.json`. Replacing `provenance.json` with a schema 1 document would make those OpenCode updates fail, so the schema 2 file stays in place.
+OpenCode packages began at 3.11.0, so they already accept schema 2. Grok Build and Codex installs from 3.11.0 through 4.0.3 do too, including a release that also ships `provenance.schema1.json`. Replacing `provenance.json` with a schema 1 document would make those OpenCode updates fail, so the schema 2 file stays in place.
 
 Save the program below as `upgrade-from-schema1.mjs`. It downloads the latest stable release for one app, checks `SHA256SUMS`, the schema 2 receipt, and the selected archive hash, and only then runs the installer that is inside that archive. It does not run the helper already installed on disk. You can use it against the current schema 2 release; a newer tag is not required. Node.js 22 or newer is required, and `--download-dir` must be a directory that does not exist yet.
 
@@ -100,9 +102,9 @@ When the release includes `provenance.schema1.json`, the program also checks the
 schema-1 provenance sha256: <64 lowercase hex digits>
 ```
 
-The schema 2 receipt covers that line through the release-notes hash. The schema 1 file repeats the Cursor and Codex archive hash, content hash, and file count. A mismatch is a hard stop. The file is an extra release asset. Fielded 3.11.0 through 4.0.3 updaters ignore it and keep reading schema 2 `provenance.json`.
+The schema 2 receipt covers that line through the release-notes hash. The schema 1 file repeats the `cursor` and `codex` archive hash, content hash, and file count. The `cursor` archive is the Grok Build desktop package. A mismatch is a hard stop. The file is an extra release asset. Fielded 3.11.0 through 4.0.3 updaters ignore it and keep reading schema 2 `provenance.json`.
 
-Preview, using `codex` or `opencode` instead of `cursor` when that is the app:
+Preview, using `codex` or `opencode` instead of `cursor` when that is the app. Grok Build desktop uses `--host cursor`:
 
 ```sh
 node upgrade-from-schema1.mjs --host cursor --download-dir "$HOME/efficiency-release-upgrade"
@@ -114,7 +116,7 @@ The preview names the selected version and does not change the plugin. Install o
 node upgrade-from-schema1.mjs --host cursor --release-dir "$HOME/efficiency-release-upgrade" --apply
 ```
 
-If the preview says replacement requires approval, read the reason. Add `--replace-existing` to the install command only after you decide to drop that installed copy. Then reload Cursor, or refresh Codex and start a new task. Later updates can use the installed update skill.
+If the preview says replacement requires approval, read the reason. Add `--replace-existing` to the install command only after you decide to drop that installed copy. Then reload Grok Build, or refresh Codex and start a new task. Later updates can use the installed update skill.
 
 An updater from this release accepts schemas 1 and 2. For a newer schema it installs only after `provenance.schema2.json` passes the schema 2 checks and the installer inside that verified archive reports the same archive hash. If either part fails, it stops with this manual command and does not install.
 
@@ -392,7 +394,7 @@ Follow the installer's reported next step:
 
 | Result | What it means | What to do |
 | --- | --- | --- |
-| Cursor: `installed` | The verified plugin files are in place. | Reload Cursor, confirm the skill in Customize, then try `/efficiency`. |
+| Grok Build: `installed` | The verified plugin files are in place. The host key remains `cursor`. | Reload Grok Build, or run Developer: Reload Window, confirm the skill in Customize, then try `/efficiency`. |
 | Codex: `installed` | The source and the app's installed cache copy were checked. | Restart the app if needed, confirm the plugin is enabled, review any trust request, and start a new task. Then try `$geldmacher-efficiency:efficiency`. |
 | Codex: `prepared` | Files are ready, but installation through Codex is still pending. | Follow the reported desktop steps in [Codex](#codex), then start a new task. |
 | OpenCode: `installed` | The package, skills registration, and Efficiency commands are on disk. | Start a new OpenCode session, then try `@efficiency` or `/efficiency`. |
@@ -400,11 +402,11 @@ Follow the installer's reported next step:
 
 **Try it:** ask the skill to review current changes in a project. Seeing it available in the new or reloaded session checks discovery; the installer's file checks alone cannot show that a running task loaded it.
 
-If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Cursor](#cursor) or [Codex](#codex) activation steps. Cursor must allow local imports; a marketplace installation with the same name must not take precedence. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
+If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Grok Build](#grok-build) or [Codex](#codex) activation steps. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
 
 ## Optional Codex response guidance
 
-This adds Efficiency's guidance for concise responses and simple, in-scope code changes to your global Codex instructions, so it can apply across projects. Plugin installation leaves those global instructions unchanged. Cursor already includes the equivalent always-applied rule.
+This adds Efficiency's guidance for concise responses and simple, in-scope code changes to your global Codex instructions, so it can apply across projects. Plugin installation leaves those global instructions unchanged. Grok Build already includes the equivalent always-applied rule.
 
 ### Preview and configure
 
@@ -462,7 +464,7 @@ An interrupted process may leave an `.install-lock` directory. Inspect its owner
 
 Rollback means installing an older GitHub release. Download that release, or reuse its directory, and run the helper with `--release-dir` or `--download-dir`. Preview the downgrade, approve replacement of the identified installation, and apply with `--replace-existing`. See [direct helper usage](#installed-skill-and-direct-helper-usage).
 
-For a manual install, place the complete older package with the [Cursor](#cursor) or [Codex](#codex) procedure. Never merge files from different versions. In Codex, also refresh the native installation and verify the cache before treating rollback as complete.
+For a manual install, place the complete older package with the [Grok Build](#grok-build) or [Codex](#codex) procedure. Never merge files from different versions. In Codex, also refresh the native installation and verify the cache before treating rollback as complete.
 
 ## First installation without the skill
 
@@ -472,11 +474,11 @@ The command is included from release 3.3.0 onward, with `skills/install-new-rele
 
 The receiving agent performs these steps without requiring a development checkout:
 
-1. Identify Cursor, Codex, or OpenCode 2.1.2 from the session, or ask the user if uncertain. OpenCode means `@opencode/cli` 2.1.2, not `opencode-ai`. When an older installed copy of this skill names only Cursor and Codex, follow this guide from the selected release tag for the host list. Check Node.js 22 or newer. Resolve `https://api.github.com/repos/geldmacher/efficiency/releases/latest` once; require a published, non-prerelease `vMAJOR.MINOR.PATCH` tag. Keep that exact version for all following downloads.
+1. Identify Grok Build, Codex, or OpenCode 2.1.2 from the session, or ask the user if uncertain. Grok Build desktop is host `cursor`. OpenCode means `@opencode/cli` 2.1.2, not `opencode-ai`. When an older installed copy of this skill names only Cursor and Codex, follow this guide from the selected release tag for the host list. Check Node.js 22 or newer. Resolve `https://api.github.com/repos/geldmacher/efficiency/releases/latest` once; require a published, non-prerelease `vMAJOR.MINOR.PATCH` tag. Keep that exact version for all following downloads.
 2. Download the matching `geldmacher-efficiency-<host>-v<version>.zip`, `SHA256SUMS`, and `provenance.json` from that release into a new temporary directory. The archive URL must be under `https://github.com/geldmacher/efficiency/releases/download/<tag>/`. Do not run downloaded code yet.
 3. Verify exactly the selected ZIP and `provenance.json` using the checksum recipes below. Confirm provenance identifies `geldmacher-efficiency`, `geldmacher/efficiency`, the selected version/tag, and that selected archive. These checks establish consistency with assets obtained from the expected GitHub repository; they are not independent release signatures.
 4. Inspect the ZIP with the agent's available archive inspection tools before extraction. Require one `geldmacher-efficiency/` root, regular files/directories only, and reject links, absolute paths, `..`, duplicate paths, backslashes, Windows drive/device paths, and double nesting. Extract only into another newly created temporary directory, never directly into an installed plugin. If safe archive inspection is unavailable, stop with that prerequisite rather than executing an unchecked installer.
-5. Locate `skills/install-new-release-from-repo/scripts/install-release.mjs` inside the verified plugin directory for Cursor and Codex. For OpenCode, use `skills/efficiency-install-release/scripts/install-release.mjs`, or the original path in older archives. Invoke it with the selected host and `--release-dir` pointing at the downloaded ZIP/checksum/provenance directory, first with `--dry-run`. It revalidates the archive structure, receipt, manifest, file count and content hash before any installation. If the selected release predates the helper, follow the manual host procedure below instead.
+5. Locate `skills/install-new-release-from-repo/scripts/install-release.mjs` inside the verified plugin directory for Grok Build and Codex. For OpenCode, use `skills/efficiency-install-release/scripts/install-release.mjs`, or the original path in older archives. Invoke it with the selected host and `--release-dir` pointing at the downloaded ZIP/checksum/provenance directory, first with `--dry-run`. Grok Build uses `--host cursor`. It revalidates the archive structure, receipt, manifest, file count and content hash before any installation. If the selected release predates the helper, follow the manual host procedure below instead.
 6. Apply with the same helper, host and `--release-dir`, omitting `--dry-run`, under the user's installation request. Follow the helper's conflict and native permission messages, then clean up only the temporary download/extraction directories from this invocation. Finish with the reported host activation step. Roll back by installing an older GitHub release.
 
 ## Installed skill and direct helper usage
@@ -495,7 +497,7 @@ For Codex, the helper preserves the personal marketplace's existing name, interf
 
 ## Manual verified download
 
-Each Efficiency GitHub Release contains separate packages for Cursor, Codex, and OpenCode. Download only the archive for the intended host plus `SHA256SUMS` and `provenance.json` from the [latest GitHub Release](https://github.com/geldmacher/efficiency/releases/latest). You do not need the other host archives or `RELEASE_NOTES.md` to verify this selected download. Do not install an archive until both the selected archive and `provenance.json` match their entries in `SHA256SUMS`. Extra checksum lines for the other hosts are expected and are not a mismatch.
+Each Efficiency GitHub Release contains separate packages for Grok Build (`cursor`), Codex, and OpenCode. Download only the archive for the intended host plus `SHA256SUMS` and `provenance.json` from the [latest GitHub Release](https://github.com/geldmacher/efficiency/releases/latest). You do not need the other host archives or `RELEASE_NOTES.md` to verify this selected download. Do not install an archive until both the selected archive and `provenance.json` match their entries in `SHA256SUMS`. Extra checksum lines for the other hosts are expected and are not a mismatch.
 
 ### Verify the download
 
@@ -545,24 +547,26 @@ foreach ($file in $files) {
 
 `provenance.json` additionally identifies the exact version, tag, repository commit, Git tree, target content hashes, archive hashes, file counts, release-gate result, release-notes hash, and receipt. Confirm that its version, tag, repository, and selected archive name describe the intended release. A checksum or identity mismatch is a hard stop.
 
-Schema 1 provenance lists exactly `cursor` and `codex` under `targets` and lists exactly those two archives, `RELEASE_NOTES.md`, `provenance.json`, and `SHA256SUMS` in `published_assets`. Schema 2 adds `opencode` and the OpenCode archive and keeps the same Cursor and Codex target fields. Installing one host reads `targets.<host>` for that host. `published_assets` may name the other host archives; verifying the selected archive does not require downloading them. Extra `SHA256SUMS` lines, including one for `provenance.schema1.json`, are not a mismatch. An installed Efficiency 3.6.0 through 3.10.0 helper rejects schema 2 before replacing files. Use the [one-time upgrade](#update-from-efficiency-360-through-3100) instead of that helper.
+Schema 1 provenance lists exactly `cursor` and `codex` under `targets` and lists exactly those two archives, `RELEASE_NOTES.md`, `provenance.json`, and `SHA256SUMS` in `published_assets`. Schema 2 adds `opencode` and the OpenCode archive and keeps the same `cursor` and `codex` target fields. `cursor` is the Grok Build desktop package. Installing one host reads `targets.<host>` for that host. `published_assets` may name the other host archives; verifying the selected archive does not require downloading them. Extra `SHA256SUMS` lines, including one for `provenance.schema1.json`, are not a mismatch. An installed Efficiency 3.6.0 through 3.10.0 helper rejects schema 2 before replacing files. Use the [one-time upgrade](#update-from-efficiency-360-through-3100) instead of that helper.
 
 Every archive must expand to exactly one top-level `geldmacher-efficiency/` directory. Avoid an additional nesting level such as `geldmacher-efficiency/geldmacher-efficiency/`. Before installation, confirm that the host manifest is located at:
 
-- Cursor: `geldmacher-efficiency/.cursor-plugin/plugin.json`
+- Grok Build: `geldmacher-efficiency/.cursor-plugin/plugin.json`
 - Codex: `geldmacher-efficiency/.codex-plugin/plugin.json`
 - OpenCode: `geldmacher-efficiency/.opencode-plugin/plugin.json`
 
-## Cursor
+## Grok Build
 
-Install the contents at the local Cursor plugin path:
+Install the Grok Build desktop package, the `cursor` archive, at the local plugin path. That path is unchanged from Cursor:
 
 - macOS/Linux: `~/.cursor/plugins/local/geldmacher-efficiency`
 - Windows: `%USERPROFILE%\.cursor\plugins\local\geldmacher-efficiency`
 
-For a first installation, extract the archive to a temporary directory and move its single `geldmacher-efficiency` directory to that destination. For an update, remove the current directory, place the new complete directory at the same path, and do not merge old and new files. Then reload Cursor. Installation on disk and live plugin discovery are separate checks.
+Local plugin imports must be allowed. The desktop editor loads both copies when a local plugin and a Marketplace plugin have the same name. Keep only the intended copy active during verification. See the [Grok Build local plugin documentation](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
 
-To roll back, install an older GitHub release at the same path and reload Cursor. Keep that release's archive, `SHA256SUMS`, and `provenance.json` so the installed bytes remain verifiable.
+For a first installation, extract the archive to a temporary directory and move its single `geldmacher-efficiency` directory to that destination. For an update, remove the current directory, place the new complete directory at the same path, and do not merge old and new files. Then reload Grok Build, or run Developer: Reload Window. An older copy of the desktop app may still be named Cursor; reload the app you are using. Confirm `efficiency` in Customize and try `/efficiency` in a fresh conversation.
+
+To roll back, install an older GitHub release at the same path and reload Grok Build. Keep that release's archive, `SHA256SUMS`, and `provenance.json` so the installed bytes remain verifiable.
 
 ## Codex
 
@@ -637,4 +641,4 @@ To uninstall, run `npm run deploy:uninstall` from a development checkout, or rem
 
 ## Verify the installed layout
 
-After copying, verify that the manifest sits directly below the destination, that its `name` is `geldmacher-efficiency`, and that its `version` matches the selected release. For OpenCode, also verify that the `skills` entry points at this package's `skills/` directory and that each packaged Efficiency command is present under `~/.config/opencode/commands/`. The archive checksum proves downloaded bytes; it does not prove that Cursor reloaded, the Codex Marketplace accepted the entry, a new Codex task loaded the package, or a new OpenCode session loaded the skills. Confirm those host-specific activation steps separately.
+After copying, verify that the manifest sits directly below the destination, that its `name` is `geldmacher-efficiency`, and that its `version` matches the selected release. For OpenCode, also verify that the `skills` entry points at this package's `skills/` directory and that each packaged Efficiency command is present under `~/.config/opencode/commands/`. The archive checksum proves downloaded bytes; it does not prove that Grok Build reloaded, the Codex Marketplace accepted the entry, a new Codex task loaded the package, or a new OpenCode session loaded the skills. Confirm those host-specific activation steps separately.

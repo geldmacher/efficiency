@@ -1,7 +1,7 @@
 {
   "name": "geldmacher-efficiency",
   "displayName": "Efficiency",
-  "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Cursor and Codex.",
+  "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Grok Build (formerly Cursor) and Codex.",
   "version": "4.2.0",
   "author": {
     "name": "Dennis Geldmacher",
@@ -15,6 +15,7 @@
     "simplicity",
     "coding-agents",
     "cursor",
+    "grok-build",
     "codex",
     "context",
     "refactoring",

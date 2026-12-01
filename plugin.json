@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "geldmacher-efficiency",
   "version": "4.2.0",
-  "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Cursor and Codex.",
+  "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Grok Build (formerly Cursor) and Codex.",
   "author": {
     "name": "Dennis Geldmacher",
     "email": "geldmacher.dennis@outlook.de",
@@ -15,6 +15,7 @@
     "simplicity",
     "coding-agents",
     "cursor",
+    "grok-build",
     "codex",
     "context",
     "refactoring",

@@ -6,7 +6,7 @@ Efficiency helps your coding agent choose simpler solutions, maintain useful ins
 
 ## Recommended everyday use
 
-Give your agent an ordinary task with a clear goal and scope. Cursor's short rule accompanies that work automatically. In Codex, equivalent guidance across projects needs the [optional persistent setup](#make-clear-responses-a-lasting-preference); the skills work without it.
+Give your agent an ordinary task with a clear goal and scope. Grok Build's short rule accompanies that work automatically. In Codex, equivalent guidance across projects needs the [optional persistent setup](#make-clear-responses-a-lasting-preference); the skills work without it.
 
 Call a skill when you want a focused review, assessment, or change text. A **skill** is a set of instructions for a particular task. You do not need to request an extra efficiency review or report for every change. Complete all agreed requirements and required checks; stop optional refinement when it would no longer materially improve the result.
 
@@ -23,17 +23,17 @@ Call a skill when you want a focused review, assessment, or change text. A **ski
 
 ## Select a skill
 
-In **Cursor**, type `/` followed by the skill name. In **Codex**, use `$geldmacher-efficiency:` followed by the skill name. In **OpenCode 2.1.2**, type `@` or `/` followed by the skill name. Each core example below includes the complete request for Cursor and Codex; use the same words with `@name` or `/name` in OpenCode.
+In **Grok Build**, type `/` followed by the skill name. In **Codex**, use `$geldmacher-efficiency:` followed by the skill name. In **OpenCode 2.1.2**, type `@` or `/` followed by the skill name. Each core example below includes the complete request for Grok Build and Codex; use the same words with `@name` or `/name` in OpenCode.
 
 Natural-language requests such as “Review this refactor for complexity” or “Find duplicated instructions in AGENTS.md” can also select the matching skill. Selection depends on your app and the task. Name the skill explicitly when you want to make your choice clear.
 
-On Cursor and OpenCode, `install-new-release-from-repo` and `rtk-update` load only when you invoke them by name. Codex still selects them from the request, because Codex does not read `disable-model-invocation`.
+On Grok Build and OpenCode, `install-new-release-from-repo` and `rtk-update` load only when you invoke them by name. Codex still selects them from the request, because Codex does not read `disable-model-invocation`.
 
 ## Review or simplify code
 
 **When:** a change is difficult to follow, adds new abstractions, or seems larger than the requirement needs.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency Review my current changes. Can we meet the requirement with fewer concepts or reuse something already in this project?
@@ -55,7 +55,7 @@ You can name a file or provide a design proposal. Without an explicit code scope
 
 **Next:** choose a recommendation and request its implementation with a concrete scope. For the formatter example above:
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency Replace the new formatter registry in this diff with the existing date helper. Preserve timezone and invalid-input behavior, and verify those cases.
@@ -73,7 +73,7 @@ This requests the selected change and its verification. It does not authorize un
 
 **When:** you need to decide which evidence would show that a proposed or completed change works.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency What should we check for this date-formatting change? Explain which behavior each check would verify.
@@ -99,7 +99,7 @@ Use these assessments to decide where to spend effort during an existing assignm
 
 **When:** attempted fixes have not explained or resolved a failure.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency Review this investigation. Which observation would help distinguish
@@ -121,7 +121,7 @@ the remaining explanations for the failure?
 
 **When:** the same edit is needed across many files and you are considering a script.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency Should we make these edits directly or write a small script?
@@ -143,7 +143,7 @@ Consider reruns and how we will verify the result.
 
 **When:** project instructions are duplicated, hard to find, or loaded when they are irrelevant. **Context** is the material an agent reads to do its work: project instructions, rules, skills, and tool output.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /context-optimization Review AGENTS.md and this project's rules for duplicated or always-loaded instructions. Suggest a clearer structure without editing files yet.
@@ -163,7 +163,7 @@ $geldmacher-efficiency:context-optimization Review AGENTS.md and this project's 
 
 **Next:** request the selected recommendation and name the affected instructions. For the duplicated-test-instructions example:
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /context-optimization Consolidate the duplicated test instructions in AGENTS.md and the project rules. Preserve required checks and make the shared instructions easy to find.
@@ -181,7 +181,7 @@ This requests that specific consolidation while preserving required checks and a
 
 **When:** you need a commit message, pull request description, release notes, or a change summary.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency Draft a pull request description from this diff and the checks we ran. Explain the user-visible change and any remaining verification gaps.
@@ -203,7 +203,7 @@ For a one-off shorter answer, simply ask “Explain your last answer more simply
 
 ## Make clear responses a lasting preference
 
-- **Cursor:** the plugin includes a short rule for clear responses and simple, in-scope code changes. It applies automatically. The same rule writes rules, skills, commands, `AGENTS.md`, and new code in English, including comments and names, and keeps replies in the user's language.
+- **Grok Build:** the plugin includes a short rule for clear responses and simple, in-scope code changes. It applies automatically. The same rule writes rules, skills, commands, `AGENTS.md`, and new code in English, including comments and names, and keeps replies in the user's language.
 - **Codex:** the same global guidance is an optional, separate setup step. Installing the plugin does not configure it; the skills remain usable without it.
 
 **When:** you want the Codex guidance to apply across projects.
@@ -224,7 +224,7 @@ $geldmacher-efficiency:response-simplicity-setup Show the current status and pre
 
 **When:** extensive terminal output makes work harder to follow and you want to check whether RTK is available and integrated.
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /rtk-setup Check whether RTK is installed and integrated with my app. Report what works and what still needs setup.
@@ -242,7 +242,7 @@ $geldmacher-efficiency:rtk-setup Check whether RTK is installed and integrated w
 
 ### Check integration after an external update
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /rtk-setup Check RTK integration after the update. Compare the installed version and current upstream guidance with this app's configuration. Inspect setup dry-runs, command rewriting, native approvals, tracking, and output quality. Report the smallest needed changes; do not change configuration.
@@ -258,7 +258,7 @@ The update check distinguishes configured hooks, processor results, actual execu
 
 ### Update or configure RTK
 
-To update existing RTK, invoke `/rtk-update` in Cursor or `$geldmacher-efficiency:rtk-update` in Codex. On Cursor and OpenCode, that explicit invocation is what loads the skill. Codex can also select it from a matching request. A bare invocation requests the latest official stable release and verification of the existing host integration, including necessary adjustments after a concrete preview. To inspect availability without changes, use `/rtk-update Check whether an update is available; do not change anything.` For a preview, use `/rtk-update Preview the update; do not apply it.`
+To update existing RTK, invoke `/rtk-update` in Grok Build or `$geldmacher-efficiency:rtk-update` in Codex. On Grok Build and OpenCode, that explicit invocation is what loads the skill. Codex can also select it from a matching request. A bare invocation requests the latest official stable release and verification of the existing host integration, including necessary adjustments after a concrete preview. To inspect availability without changes, use `/rtk-update Check whether an update is available; do not change anything.` For a preview, use `/rtk-update Preview the update; do not apply it.`
 
 The update skill stops when RTK is absent and points to `rtk-setup` for first installation. Setup also handles configuration, removal, diagnosis, and integration checks after an external update. Existing `/rtk-setup Update RTK...` requests delegate to `rtk-update`.
 
@@ -272,7 +272,7 @@ For native Codex integration, the skill explains the local RTK hook before askin
 
 ### Filter a recurring noisy command
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /rtk-filter-design Review the output of our test command and suggest a filter that keeps failures, warnings, file paths, and the exit status intact.
@@ -301,11 +301,11 @@ A large `rtk gain` percentage alone does not establish lower total cost. That cl
 
 ## Behavior and boundaries
 
-Most skills can be selected explicitly or when relevant to a request. On Cursor and OpenCode, name `install-new-release-from-repo` or `rtk-update` to load them. Only Cursor's short rule for responses and code changes is always applied; Codex needs the optional global setup for equivalent persistent guidance. That rule routes ordinary debugging, verification, repeated-work, and design decisions to the matching Efficiency reference; the `efficiency` skill itself is a short router for explicit reviews, assessments, and change texts. Specialized instructions load for the task that needs them.
+Most skills can be selected explicitly or when relevant to a request. On Grok Build and OpenCode, name `install-new-release-from-repo` or `rtk-update` to load them. Only Grok Build's short rule for responses and code changes is always applied; Codex needs the optional global setup for equivalent persistent guidance. That rule routes ordinary debugging, verification, repeated-work, and design decisions to the matching Efficiency reference; the `efficiency` skill itself is a short router for explicit reviews, assessments, and change texts. Specialized instructions load for the task that needs them.
 
 Reviews give recommendations and do not edit files. Implementation stays within the change you requested. Existing project checks and app approvals still apply, and concise answers must retain material evidence, uncertainty, risks, blockers, and validation status. Efficiency adds no custom MCP server, telemetry, or background automation.
 
-If you explicitly ask for an independent second pass, Cursor provides the read-only `efficiency-auditor` and `rtk-filter-auditor`. Codex can delegate the corresponding review to a subagent using the selected parent model. Auditors do not run automatically.
+If you explicitly ask for an independent second pass, Grok Build provides the read-only `efficiency-auditor` and `rtk-filter-auditor`. Codex can delegate the corresponding review to a subagent using the selected parent model. Auditors do not run automatically.
 
 ### How Efficiency chooses a simpler solution
 
@@ -329,7 +329,7 @@ When this skill reviews or changes code, the quick check stays quiet unless it c
 
 Efficiency uses **Pareto prioritization** to focus effort on the work that most advances the agreed goal or reduces material risk, accounting for effort and dependencies. "80/20" is a heuristic: all agreed requirements, required checks, and necessary safeguards still apply, including rare failures with severe consequences. Optional refinement stops when it would no longer materially improve the outcome.
 
-A short task-focus principle applies through the Cursor rule and configured Codex response guidance. The detailed assessment stays in the Efficiency skill's task-effort branch; ordinary tasks need no extra reference read or separate prioritization report.
+A short task-focus principle applies through the Grok Build rule and configured Codex response guidance. The detailed assessment stays in the Efficiency skill's task-effort branch; ordinary tasks need no extra reference read or separate prioritization report.
 
 **Example:** Several callers fail because of one shared parsing error. Fix the common cause within the agreed scope first, check the affected callers and necessary failure cases, and defer optional cosmetic cleanup. The work is complete only when the agreed behavior and required verification are satisfied.
 
@@ -337,12 +337,13 @@ A short task-focus principle applies through the Cursor rule and configured Code
 
 | App or component | Support |
 | --- | --- |
-| Cursor with plugin support | Six skills, matching slash commands, two optional auditors, and the response rule. |
+| Grok Build desktop (formerly Cursor) | Six skills, matching slash commands, two optional auditors, and the response rule. The host key and install path stay `cursor` and `~/.cursor/plugins/local/geldmacher-efficiency`. |
 | Codex with plugin support | The same six skills, plus `response-simplicity-setup`. |
 | OpenCode 2.1.2 (`@opencode/cli`) | The same six skills, each callable as `@name` or `/name`. No global instruction file and no OpenCode 1.x support. |
-| Other Agent Plugins v1 clients | Six portable skills; app-specific integration must be verified for that client. The release installer supports Cursor, Codex, and OpenCode 2.1.2. |
+| Grok Build Terminal UI (`grok`) | Not a release host. It loads `.grok/plugins/` and `~/.grok/plugins/`. This package does not install there. |
+| Other Agent Plugins v1 clients | Six portable skills; app-specific integration must be verified for that client. The release installer supports Grok Build (`cursor`), Codex, and OpenCode 2.1.2. |
 | Release installer and development tools | Node.js 22 or newer. See [installation requirements](installation.md#before-you-start). |
-| Optional RTK integration | Native Cursor hooks, version-dependent Codex hooks or instructions, and RTK's separate global OpenCode plugin (`rtk init -g --opencode`, which also sets up the accompanying agent). Verify the installed RTK version and active host runtime after updates; processor checks alone do not certify live compatibility. Linux deb, rpm, and aarch64 packages from RTK 1.2.0 are static musl builds. From RTK 1.2.1 the OpenCode plugin resolves the `rtk` the spawned shell will run: OpenCode's `PATH` before `RTK_BIN`, then standard install directories, and it appends that directory to the shell `PATH`. |
+| Optional RTK integration | Grok Build desktop still uses RTK's Cursor hook command `rtk hook cursor`. Codex hooks or instructions depend on the installed RTK version. OpenCode uses RTK's separate global plugin (`rtk init -g --opencode`, which also sets up the accompanying agent). Verify the installed RTK version and active host runtime after updates; processor checks alone do not certify live compatibility. Linux deb, rpm, and aarch64 packages from RTK 1.2.0 are static musl builds. From RTK 1.2.1 the OpenCode plugin resolves the `rtk` the spawned shell will run: OpenCode's `PATH` before `RTK_BIN`, then standard install directories, and it appends that directory to the shell `PATH`. |
 
 The six shared skills are `efficiency`, `context-optimization`, `rtk-setup`, `rtk-update`, `rtk-filter-design`, and `install-new-release-from-repo`. Broad version compatibility is not certified; release records state the versions actually tested.
 
@@ -359,10 +360,10 @@ The six shared skills are `efficiency`, `context-optimization`, `rtk-setup`, `rt
 ## Further reading
 
 - [OpenAI Skills documentation](https://learn.chatgpt.com/docs/build-skills)
-- [Cursor Skills documentation](https://prod.cursor.com/docs/skills)
+- [Grok Build skills documentation](https://docs.grok.com/build/agents-window/skills)
 - [Codex plugin structure](https://developers.openai.com/codex/build-plugins)
 - [Codex AGENTS.md precedence](https://developers.openai.com/codex/guides/agents-md)
-- [Cursor plugin specification](https://github.com/cursor/plugins)
+- [Grok Build plugin reference](https://docs.grok.com/build/agents-window/reference/plugins)
 - [Agent Plugins 1.0.0 specification](https://agent-plugins.org/specification)
 - [Agent Skills specification](https://agentskills.io/specification)
 - [RTK documentation](https://www.rtk-ai.app/docs/)
