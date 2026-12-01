@@ -202,9 +202,9 @@ test("RTK 1.2.0 source notes stay scoped and do not claim a live re-verification
   for (const host of ["cursor", "codex"]) {
     const text = read(`skills/rtk-setup/references/${host}.md`);
     assert.match(text, /verified with RTK 1\.0\.0, and hook registration is unchanged/);
-    assert.match(text, new RegExp(`The RTK 1\\.2\\.1 source still registers \`rtk hook ${host}\``));
-    assert.match(text, /live registration on 1\.2\.1 remains unverified/);
-    assert.doesNotMatch(text, /verified with RTK 1\.2\.1/);
+    assert.match(text, new RegExp(`The RTK 1\\.3\\.0 source still registers \`rtk hook ${host}\``));
+    assert.match(text, /live registration on 1\.3\.0 remains unverified/);
+    assert.doesNotMatch(text, /verified with RTK 1\.3\.0/);
   }
   assert.match(read("skills/rtk-setup/references/cursor.md"), /cli-config\.json/);
   assert.match(read("skills/rtk-setup/references/codex.md"), /exits 2/);
@@ -241,11 +241,51 @@ test("RTK 1.2.1 source notes stay scoped and do not claim a live re-verification
   assert.match(integration, /was not executed here/);
   assert.match(read("skills/rtk-setup/references/cursor.md"), /one word whose file name is `rtk-rewrite\.sh`/);
   assert.match(read("skills/rtk-setup/references/codex.md"), /surrounded only by line feeds is still that handler/);
-  assert.match(read("skills/rtk-setup/references/codex.md"), /The v1\.2\.1 source still skips that rewrite/);
+  assert.match(read("skills/rtk-setup/references/codex.md"), /The v1\.3\.0 source still skips that rewrite/);
   assert.match(read("docs/usage.md"), /tracking\.history_days/);
   assert.match(read("CHANGELOG.md"), /Reconcile RTK instructions with stable 1\.2\.1/);
   for (const path of ["skills/rtk-setup/references/cursor.md", "skills/rtk-setup/references/codex.md", "skills/rtk-setup/references/integration.md", "skills/efficiency/references/rtk-evidence.md"]) {
     assert.doesNotMatch(read(path), /verified with RTK 1\.2\.1/, path);
+    assert.doesNotMatch(read(path), /was executed here/, path);
+  }
+});
+
+test("RTK 1.3.0 source notes stay scoped and do not claim a live re-verification", () => {
+  const evidence = read("skills/efficiency/references/rtk-evidence.md");
+  assert.match(evidence, /By Command \(unfiltered\)/);
+  assert.match(evidence, /output_accounting/);
+  assert.match(evidence, /retrieved_output_tokens/);
+  assert.match(evidence, /Monday through Sunday/);
+  assert.match(evidence, /did not run `rtk gain`/);
+  const lifecycle = read("skills/rtk-setup/references/lifecycle.md");
+  assert.match(lifecycle, /\[RTK 1\.3\.0\]\(https:\/\/github\.com\/rtk-ai\/rtk\/releases\/tag\/v1\.3\.0\)/);
+  assert.match(lifecycle, /leaves this helper's Homebrew, Cargo, and Winget commands unchanged/);
+  assert.match(lifecycle, /recall_events/);
+  assert.match(lifecycle, /were not executed here/);
+  const integration = read("skills/rtk-setup/references/integration.md");
+  assert.match(integration, /RTK\.EXE" hook codex/);
+  assert.match(integration, /whole line/);
+  assert.match(integration, /Remote Control/);
+  assert.match(integration, /rtk rewrite --/);
+  assert.match(integration, /0\.25\.0/);
+  assert.match(integration, /git commit -m x && D=1/);
+  assert.match(integration, /was not executed here/);
+  assert.match(read("skills/rtk-setup/references/cursor.md"), /`RTK\.EXE hook cursor` is not that command/);
+  assert.match(read("skills/rtk-setup/references/cursor.md"), /still holds in the v1\.3\.0 source/);
+  assert.match(read("skills/rtk-setup/references/codex.md"), /The v1\.3\.0 source still skips that rewrite/);
+  assert.match(read("skills/rtk-setup/references/codex.md"), /whole line/);
+  const filters = read("skills/rtk-filter-design/references/filter-format.md");
+  assert.match(filters, /git status && \.\/run-suite\.sh/);
+  assert.match(filters, /jj log/);
+  assert.match(filters, /last 50 lines/);
+  assert.match(filters, /nix search/);
+  assert.match(filters, /were not executed here/);
+  assert.match(read("skills/rtk-filter-design/references/auditor.md"), /only `nix search` is compacted/);
+  assert.match(read("docs/usage.md"), /output_accounting/);
+  assert.match(read("docs/usage.md"), /whole line/);
+  assert.match(read("CHANGELOG.md"), /Reconcile RTK instructions with stable 1\.3\.0/);
+  for (const path of ["skills/rtk-setup/references/cursor.md", "skills/rtk-setup/references/codex.md", "skills/rtk-setup/references/integration.md", "skills/efficiency/references/rtk-evidence.md", "skills/rtk-filter-design/references/filter-format.md"]) {
+    assert.doesNotMatch(read(path), /verified with RTK 1\.3\.0/, path);
     assert.doesNotMatch(read(path), /was executed here/, path);
   }
 });
