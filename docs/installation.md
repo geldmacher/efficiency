@@ -402,7 +402,7 @@ Follow the installer's reported next step:
 
 **Try it:** ask the skill to review current changes in a project. Seeing it available in the new or reloaded session checks discovery; the installer's file checks alone cannot show that a running task loaded it.
 
-If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Grok Build](#grok-build) or [Codex](#codex) activation steps. Grok Build must allow local imports; a marketplace installation with the same name must not take precedence. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
+If the skill is missing, check the [installed layout](#verify-the-installed-layout), then follow the [Grok Build](#grok-build) or [Codex](#codex) activation steps. For Codex, use the app's refresh or reinstall action if needed; do not delete its cache manually.
 
 ## Optional Codex response guidance
 
@@ -562,7 +562,9 @@ Install the Grok Build desktop package, the `cursor` archive, at the local plugi
 - macOS/Linux: `~/.cursor/plugins/local/geldmacher-efficiency`
 - Windows: `%USERPROFILE%\.cursor\plugins\local\geldmacher-efficiency`
 
-For a first installation, extract the archive to a temporary directory and move its single `geldmacher-efficiency` directory to that destination. For an update, remove the current directory, place the new complete directory at the same path, and do not merge old and new files. Then reload Grok Build, or run Developer: Reload Window. An older copy of the desktop app may still be named Cursor; reload the app you are using. Installation on disk and live plugin discovery are separate checks.
+Local plugin imports must be allowed. The desktop editor loads both copies when a local plugin and a Marketplace plugin have the same name. Keep only the intended copy active during verification. See the [Grok Build local plugin documentation](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
+
+For a first installation, extract the archive to a temporary directory and move its single `geldmacher-efficiency` directory to that destination. For an update, remove the current directory, place the new complete directory at the same path, and do not merge old and new files. Then reload Grok Build, or run Developer: Reload Window. An older copy of the desktop app may still be named Cursor; reload the app you are using. Confirm `efficiency` in Customize and try `/efficiency` in a fresh conversation.
 
 To roll back, install an older GitHub release at the same path and reload Grok Build. Keep that release's archive, `SHA256SUMS`, and `provenance.json` so the installed bytes remain verifiable.
 
