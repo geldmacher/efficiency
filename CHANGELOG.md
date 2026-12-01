@@ -4,9 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 4.2.1
+
 ### Changed
 
 - Name the desktop app Grok Build, formerly Cursor as of 2026-11-30, in install, usage, manifest, and reload instructions. The release host stays `cursor`. Local plugins remain at `~/.cursor/plugins/local/geldmacher-efficiency`, with manifest `.cursor-plugin/plugin.json`. Reload Grok Build, or run Developer: Reload Window, before expecting the plugin to load. The Grok Build Terminal UI (`grok`, `~/.grok/plugins/`) is not a release host. No installer selects `/Applications/Cursor.app`, `/Applications/Grok Build.app`, or `~/Applications/Grok Build.app`.
+- Clarify that the Grok Build editor loads same-name local and Marketplace copies together and that native shell policy determines whether rewritten RTK commands require approval.
 
 ## 4.2.0
 
