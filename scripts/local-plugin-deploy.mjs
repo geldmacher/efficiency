@@ -736,7 +736,7 @@ async function main() {
     const changedHooks = Object.keys(result.targets).filter((host) => result.targets[host].hooks_changed);
     if (changedHooks.length) process.stderr.write(`Manual hook trust review required for: ${changedHooks.join(", ")}\n`);
     const nextSteps = [];
-    if (hosts.includes("cursor")) nextSteps.push("reload Cursor");
+    if (hosts.includes("cursor")) nextSteps.push("reload Grok Build");
     if (hosts.includes("codex")) nextSteps.push("start a new Codex task");
     if (hosts.includes("opencode")) nextSteps.push("start a new OpenCode session");
     process.stderr.write(`${nextSteps.join(" and ")}; hosts were not restarted automatically.\n`);

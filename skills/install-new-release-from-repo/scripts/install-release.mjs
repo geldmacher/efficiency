@@ -335,7 +335,7 @@ export function installRelease(release, { home = homedir(), codexHome, codexBina
       cache: cache?.cache ?? null,
       next_step: noOp ? "No installation files changed. No additional reload is needed for this run; live activation remains unverified until observed."
         : host === "cursor"
-        ? "Reload Cursor, then confirm the skill in Customize. Local imports must be allowed and a same-name marketplace install must not take precedence."
+        ? "Reload Grok Build, or run Developer: Reload Window, then confirm the skill in Customize. Local imports must be allowed and a same-name marketplace install must not take precedence."
         : host === "opencode"
           ? "Start a new OpenCode session and confirm @efficiency and /efficiency load the skill."
           : cache?.current

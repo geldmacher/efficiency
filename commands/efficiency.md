@@ -5,4 +5,4 @@ description: Review or simplify code or a design, assess task or verification ef
 
 # Efficiency
 
-Read and follow [efficiency](../skills/efficiency/SKILL.md). Preserve Cursor's native controls.
+Read and follow [efficiency](../skills/efficiency/SKILL.md). Preserve Grok Build's native controls.

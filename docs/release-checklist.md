@@ -24,7 +24,7 @@ Useful instruction cases include a single-purpose formatter versus a speculative
 
 ## Runtime evidence, when commissioned
 
-- [ ] Select the affected [Cursor](runtime-smoke.md), [Codex](codex-runtime-smoke.md) or [Agent Plugins](agent-plugins-runtime-smoke.md) procedure and agree on the client, model-call limit and cost ceiling before running it. Do not run all procedures automatically.
+- [ ] Select the affected [Grok Build](runtime-smoke.md), [Codex](codex-runtime-smoke.md) or [Agent Plugins](agent-plugins-runtime-smoke.md) procedure and agree on the client, model-call limit and cost ceiling before running it. Do not run all procedures automatically. The Grok Build smoke still uses the `cursor` host and `.cursor-plugin/plugin.json`.
 - [ ] Record the source commit, target hash, host/client versions, model, executed cases and observed results. Use isolated state and restore only changes made for that exercise.
 - [ ] Distinguish source installation, native cache verification, fresh-task discovery and observed behavior. A restored source does not prove native cache rollback, and a passing repository gate does not prove live activation.
 - [ ] For global response-guidance changes, inspect the active AGENTS file, review the exact marked-block diff, preserve unrelated content and obtain explicit approval. Verify a real change in a new task. The setup is an agent instruction workflow; repository tests do not execute its global edits.

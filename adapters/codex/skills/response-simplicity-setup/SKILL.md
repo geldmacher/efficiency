@@ -5,7 +5,7 @@ description: Check, preview, configure, or remove Efficiency's persistent respon
 
 # Response Simplicity Setup
 
-Read [the canonical response guidance](references/response-simplicity.md). Use this skill only for persistent Codex guidance; Cursor loads the equivalent rule directly. Handle a one-off shorter answer without this setup. Status and preview requests are read-only.
+Read [the canonical response guidance](references/response-simplicity.md). Use this skill only for persistent Codex guidance; Grok Build loads the equivalent rule directly. Handle a one-off shorter answer without this setup. Status and preview requests are read-only.
 
 Resolve the active Codex home from the current environment, defaulting to `~/.codex`. If a non-empty `AGENTS.override.md` exists there, it is the active global file. Otherwise use `AGENTS.md`. Read the complete active file before proposing a change and preserve all existing content, including RTK imports. An absent global file is a valid first-installation state; create it only as part of an approved patch.
 

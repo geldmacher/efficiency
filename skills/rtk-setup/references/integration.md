@@ -6,7 +6,7 @@ Use this guidance from `rtk-setup` or `rtk-update` within the user's requested s
 
 Use RTK's installed command surface as the source of truth. Start with read-only identification in the active host's command environment: locate `rtk`, inspect `rtk --version`, and run `rtk gain` when RTK is present. A successful gain summary distinguishes Rust Token Killer from unrelated binaries with the same name. Reuse identification from the lifecycle inspection when available. An external terminal's PATH or successful command does not establish the host's environment.
 
-Identify the active host and read only its procedure: [Cursor](cursor.md) or [Codex](codex.md). Follow the installed version's supported path rather than assuming either the old instruction-only integration or the newest hook is available. The selected host procedure owns native setup, removal, hook trust, metadata, and processor details.
+Identify the active host and read only its procedure: [Grok Build desktop](cursor.md) or [Codex](codex.md). Grok Build, formerly Cursor, uses the desktop procedure and RTK's `cursor` agent. Follow the installed version's supported path rather than assuming either the old instruction-only integration or the newest hook is available. The selected host procedure owns native setup, removal, hook trust, metadata, and processor details.
 
 For another Agent Plugins client, keep host integration read-only and generic. Inspect only integration commands or configuration surfaces documented by that host and the installed RTK version. If no documented integration exists, report it as unavailable or unverified; do not run Cursor or Codex setup commands and do not edit host configuration.
 

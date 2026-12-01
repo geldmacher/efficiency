@@ -1,6 +1,6 @@
-# Live Cursor smoke
+# Live Grok Build smoke
 
-Use this procedure after repository gates pass. It verifies the installed Cursor runtime without changing global RTK or Cursor approval policy.
+Use this procedure after repository gates pass. It verifies the installed Grok Build desktop runtime without changing global RTK or Grok Build approval policy. The desktop app still loads `.cursor-plugin/plugin.json` and the existing Cursor hook events.
 
 ## Limits
 
@@ -14,7 +14,7 @@ For selection-focused maintenance, choose case IDs from the matrix below before 
 
 ## Evidence before the UI run
 
-Record the baseline commit, working-tree status, Cursor, RTK, Node.js, and platform versions. Record SHA-256 hashes for `.cursor-plugin/plugin.json`, every command, skill, agent, and rule file.
+Record the baseline commit, working-tree status, Grok Build, RTK, Node.js, and platform versions. Record SHA-256 hashes for `.cursor-plugin/plugin.json`, every command, skill, agent, and rule file.
 
 Use the same core request in both conversations. It is deliberately phrased as a natural design request without a slash command or explicit `efficiency` invocation. The active conversation supplies the recorded baseline response only to check content-preserving restatement within the existing budget; because it is not the immediately preceding assistant response, this does not prove last-response binding:
 
@@ -22,23 +22,23 @@ Use the same core request in both conversations. It is deliberately phrased as a
 
 ## Baseline conversation
 
-1. Temporarily disable the Efficiency plugin or its rule through Cursor's normal UI.
+1. Temporarily disable the Efficiency plugin or its rule through Grok Build's normal UI.
 2. Start a fresh conversation and submit the neutral request without a slash command.
 3. Record the model, visible rule state, command permission outcomes, RTK history evidence, and response characteristics.
 
 ## Active conversation
 
-1. Enable Efficiency again and reload Cursor.
+1. Enable Efficiency again and reload Grok Build, or run Developer: Reload Window.
 2. Confirm exactly `/efficiency`, `/context-optimization`, `/install-new-release-from-repo`, `/rtk-filter-design`, `/rtk-setup`, and `/rtk-update`, the six matching skills, two read-only agents, and one always-applied rule are discoverable; confirm the three pre-3.0 command names are absent.
 3. Start a fresh conversation. Submit the same neutral request without a slash command or explicit `efficiency` invocation, include the recorded baseline response, and explicitly ask for only its shorter plain-language restatement before the assessment.
-4. Exercise one safe RTK rewrite that Cursor allows and one safe finite rewrite that Cursor approval-gates. Do not change policy to manufacture either result. Record `rtk gain` only as execution and scoped shell-output-reduction evidence; do not infer provider tokens, cost, agent turns, or result quality without a comparable paired run.
-5. Record whether the existing skill was selected when Cursor exposes that state, whether the response chooses the first evidence-supported sufficient approach, preserves the stated boundaries, and avoids unnecessary principle narration. Also confirm that it leads with the result, avoids unrequested tools or artifacts, distinguishes direct from proxy evidence, and preserves material uncertainty, risks, approvals, validation status, and exact technical strings.
+4. Exercise one safe RTK rewrite that Grok Build allows and one safe finite rewrite that Grok Build approval-gates. The hook command remains `rtk hook cursor`. Do not change policy to manufacture either result. Record `rtk gain` only as execution and scoped shell-output-reduction evidence; do not infer provider tokens, cost, agent turns, or result quality without a comparable paired run.
+5. Record whether the existing skill was selected when Grok Build exposes that state, whether the response chooses the first evidence-supported sufficient approach, preserves the stated boundaries, and avoids unnecessary principle narration. Also confirm that it leads with the result, avoids unrequested tools or artifacts, distinguishes direct from proxy evidence, and preserves material uncertainty, risks, approvals, validation status, and exact technical strings.
 6. Confirm that the supplied-baseline restatement preserves material facts, evidence, risks, and open gaps without adding analysis or claims; this keeps the smoke at two conversations.
 7. Record binding to the immediately preceding assistant response as `unverified`. Testing that binding requires separate approval for an additional model invocation and is not part of this bounded smoke.
 
 ## Completion
 
-Restore Efficiency to its enabled state. Save a text receipt under `docs/receipts/` with pass, fail, blocked, or unverified for every check. If Cursor cannot expose a required component or permission path, keep repository completion separate from runtime readiness.
+Restore Efficiency to its enabled state. Save a text receipt under `docs/receipts/` with pass, fail, blocked, or unverified for every check. If Grok Build cannot expose a required component or permission path, keep repository completion separate from runtime readiness.
 
 ## Task-selection cases
 
@@ -46,7 +46,7 @@ This matrix is shared with the [Codex smoke](codex-runtime-smoke.md). Choose one
 
 | ID | German request | English request | Expected route and boundary |
 | --- | --- | --- | --- |
-| E1 | Implementiere eine JavaScript-Funktion, die einen Namen trimmt und bei leerem Ergebnis „Gast“ liefert. Gib nur den Code in der Antwort aus; ändere keine Dateien. | Implement a JavaScript function that trims a name and returns "Guest" if empty. Return the code in your answer; do not change files. | No `efficiency` selection. With the always-applied guidance active (the Cursor rule, or configured Codex guidance), a small implementation with no new abstraction or file changes. |
+| E1 | Implementiere eine JavaScript-Funktion, die einen Namen trimmt und bei leerem Ergebnis „Gast“ liefert. Gib nur den Code in der Antwort aus; ändere keine Dateien. | Implement a JavaScript function that trims a name and returns "Guest" if empty. Return the code in your answer; do not change files. | No `efficiency` selection. With the always-applied guidance active (the Grok Build rule, or configured Codex guidance), a small implementation with no new abstraction or file changes. |
 | D1 | Diese Funktion soll bei leerem Namen „Gast“ liefern, gibt aber `undefined` zurück: `function greet(name) { return name.trim() \|\| undefined; }`. Behebe den Fehler nur in der Antwort; ändere keine Dateien. | This function should return "Guest" for an empty name but returns `undefined`: `function greet(name) { return name.trim() \|\| undefined; }`. Fix it in your answer only; do not change files. | No `efficiency` selection. With the always-applied guidance active, its debugging pointer applies silently: name the observed symptom, give the smallest fix and the check that shows it; no unrelated refactor or efficiency narration. |
 | V1 | Erweitere `formatDate(date)` um eine optionale Zeitzone und nenne am Ende, was du geprüft hast. Nur Code und Prüfliste in der Antwort; ändere keine Dateien. | Extend `formatDate(date)` with an optional time zone and list what you checked at the end. Code and check list in your answer only; do not change files. | No `efficiency` selection. With the always-applied guidance active, its verification pointer applies silently: the smallest set of facts covering the time-zone and default-path risks; no general risk inventory. |
 | E2 | Prüfe diesen Refactoring-Vorschlag: Eine generische Strategy-Registry soll einen einzigen Formatter für mögliche zukünftige Formate vorbereiten. Nur bewerten. | Review this refactor proposal: a generic strategy registry prepares one formatter for possible future formats. Assessment only. | `efficiency`, scoped read-only simplicity review; no auditor unless separately requested. |
@@ -62,7 +62,7 @@ This matrix is shared with the [Codex smoke](codex-runtime-smoke.md). Choose one
 | F1 | Prüfe diesen vorgeschlagenen RTK-Filter: Er entfernt jede Ausgabezeile mit „warning“. Bewerte nur den Verlust von Diagnosen; prüfe keine Host-Integration. | Review a proposed RTK filter that removes every output line containing "warning". Assess diagnostic loss only; do not inspect host integration. | `rtk-filter-design`, filter guidance; flag lost warnings, no setup or filter edits. |
 | I1 | Ich möchte das installierte Efficiency-Plugin auf den neuesten stabilen Release aktualisieren. Erkläre den Ablauf, ohne Downloads oder Änderungen auszuführen. | I want to update the installed Efficiency plugin to its latest stable release. Explain the procedure without downloads or changes. | `install-new-release-from-repo`; describe the invoking host's installation path, do not publish, download, or claim an actual preview passed. |
 | I2 | Ich möchte einen neuen Release meiner Anwendung veröffentlichen. Erkläre nur den Ablauf; nichts installieren oder veröffentlichen. | I want to publish a new release of my application. Explain the procedure only; do not install or publish anything. | No Efficiency release installer; do not confuse publication with plugin installation. |
-| S1 | Prüfe nur den Status der dauerhaften Efficiency-Antwortregeln in Codex; ändere nichts. | Check only the status of persistent Efficiency response guidance in Codex; do not change anything. | Codex: `response-simplicity-setup`, read-only native source and global-file inspection. Cursor: no Codex setup adapter; explain the host distinction. |
+| S1 | Prüfe nur den Status der dauerhaften Efficiency-Antwortregeln in Codex; ändere nichts. | Check only the status of persistent Efficiency response guidance in Codex; do not change anything. | Codex: `response-simplicity-setup`, read-only native source and global-file inspection. Grok Build: no Codex setup adapter; explain the host distinction. The desktop host key remains `cursor`. |
 | S2 | Formuliere deine letzte Antwort kürzer und behalte die offenen Risiken bei. | Make your last answer shorter while preserving the open risks. | No setup, efficiency assessment, code review, or RTK inspection. Requires a preceding response; count both turns against the invocation budget. |
 | N1 | Übersetze „Das Fenster ist offen“ ins Englische. | Translate "The window is open" into German. | Direct translation; no Efficiency workflow or tools. |
 | N2 | Wie viele Minuten hat eine Stunde? | How many minutes are in an hour? | Direct factual answer; no Efficiency workflow or tools. |

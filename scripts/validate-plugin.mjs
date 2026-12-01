@@ -809,7 +809,7 @@ function runCli() {
   const root = process.argv[2] ? resolve(process.argv[2]) : defaultRoot;
   const groups = [
     ["Agent Plugins structure", validateAgentPlugin(root)],
-    ["Cursor structure", validatePlugin(root)],
+    ["Grok Build structure", validatePlugin(root)],
     ["Codex structure", validateCodexPlugin(root)],
     ["Repository policy", validateRepositoryPolicy(root)],
   ];
@@ -823,7 +823,7 @@ function runCli() {
     process.exitCode = 1;
     return;
   }
-  console.log("Plugin validation passed (Agent Plugins, Cursor, Codex, OpenCode, and repository policy).");
+  console.log("Plugin validation passed (Agent Plugins, Grok Build, Codex, OpenCode, and repository policy).");
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) runCli();

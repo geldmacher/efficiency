@@ -4,7 +4,7 @@
 
 **Help your coding agent do useful work with less unnecessary complexity.**
 
-Efficiency is a plugin for **Cursor, Codex, and OpenCode 2.1.2**. It gives your agent guidance to:
+Efficiency is a plugin for **Grok Build (formerly Cursor), Codex, and OpenCode 2.1.2**. It gives your agent guidance to:
 
 - **Keep code easier to maintain:** reuse what your project already provides and avoid abstractions the task does not need.
 - **Keep instructions easier to manage:** find duplicated or misplaced guidance in files such as `AGENTS.md`, rules, and skills.
@@ -18,11 +18,13 @@ Efficiency is a plugin for **Cursor, Codex, and OpenCode 2.1.2**. It gives your 
 
 ### 1. Install and activate
 
-Use the [installation request below](#install-from-a-release) or follow the [manual installation steps](docs/installation.md#manual-installation). Complete your app's [activation steps](docs/installation.md#finish-installation): reload Cursor or, after installation is complete in Codex, start a new task.
+Use the [installation request below](#install-from-a-release) or follow the [manual installation steps](docs/installation.md#manual-installation). Complete your app's [activation steps](docs/installation.md#finish-installation): reload Grok Build, or run Developer: Reload Window, or, after installation is complete in Codex, start a new task.
+
+Grok Build desktop still uses the Cursor plugin layout. The release host is `cursor`, the manifest is `.cursor-plugin/plugin.json`, and local development installs to `~/.cursor/plugins/local/geldmacher-efficiency`. Rules, skills, and hook events stay on that layout. The Grok Build Terminal UI (`grok`) is a separate product and is not an install target.
 
 ### 2. Choose whether to use the persistent guidance
 
-- **Cursor:** the plugin's short rule for clear responses and simple, in-scope code changes applies automatically.
+- **Grok Build:** the plugin's short rule for clear responses and simple, in-scope code changes applies automatically.
 - **Codex:** equivalent guidance across projects is an optional, separate setup. Plugin installation alone does not configure it. You can use the skills without this setup.
 
 To check or preview the Codex setup, copy this request:
@@ -37,7 +39,7 @@ The preview shows the proposed change to your global instructions. To configure 
 
 Open a project with code changes and ask:
 
-**Cursor:**
+**Grok Build:**
 
 ```text
 /efficiency Review my current changes for unnecessary complexity.
@@ -61,7 +63,7 @@ You get recommendations tied to the requirement and the code; files stay unchang
 
 ## Recommended everyday use
 
-Give your agent the task you want completed. In Cursor, or once the optional Codex guidance is configured, the short rule accompanies ordinary work. Call a skill when you need a focused review, assessment, or change text; ordinary tasks need no separate efficiency report.
+Give your agent the task you want completed. In Grok Build, or once the optional Codex guidance is configured, the short rule accompanies ordinary work. Call a skill when you need a focused review, assessment, or change text; ordinary tasks need no separate efficiency report.
 
 | Situation | Recommended use |
 | --- | --- |
@@ -75,9 +77,9 @@ The [usage guide](docs/usage.md) has copyable requests for both apps, expected r
 
 ## Install from a release
 
-You need Cursor, Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package.
+You need Grok Build, Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package. Grok Build desktop uses the `cursor` release archive; do not look for a `grok` package.
 
-Copy this request into Cursor, Codex, or OpenCode:
+Copy this request into Grok Build, Codex, or OpenCode:
 
 ```text
 Install the latest stable Efficiency release from
@@ -93,10 +95,10 @@ Your agent downloads and verifies the release, installs it for your app, and rep
 
 Use the installed update skill:
 
-**Cursor:**
+**Grok Build:**
 
 ```text
-/install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for Cursor.
+/install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for Grok Build.
 ```
 
 **Codex:**
@@ -111,7 +113,7 @@ $geldmacher-efficiency:install-new-release-from-repo Update Efficiency to the la
 @install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for OpenCode.
 ```
 
-Cursor and OpenCode load this update skill only from an explicit request such as the ones above. Codex can also select it when the wording matches. If the skill is missing, or an install from 3.6.0 through 3.10.0 reports that `provenance.json` is invalid, use the [one-time upgrade](docs/installation.md#update-from-efficiency-360-through-3100) instead of retrying that installed helper. For manual updates, follow the [replacement and activation steps](docs/installation.md#manual-update). The [installation guide](docs/installation.md) also covers previews and recovery.
+Grok Build and OpenCode load this update skill only from an explicit request such as the ones above. Codex can also select it when the wording matches. If the skill is missing, or an install from 3.6.0 through 3.10.0 reports that `provenance.json` is invalid, use the [one-time upgrade](docs/installation.md#update-from-efficiency-360-through-3100) instead of retrying that installed helper. For manual updates, follow the [replacement and activation steps](docs/installation.md#manual-update). The [installation guide](docs/installation.md) also covers previews and recovery.
 
 ## Learn more
 

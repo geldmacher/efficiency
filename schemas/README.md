@@ -10,9 +10,9 @@
 
 The repository validates against this local copy and does not retrieve a schema while loading or checking a plugin. Update the schema, commit, hash, documentation, and regression tests together as one deliberate standards upgrade.
 
-## Cursor
+## Cursor manifest schema
 
-`plugin.schema.json` is an unmodified copy of the official Cursor plugin manifest schema at commit `14d9dfa06283faa94bf9931d3e98c189bc375680`.
+Grok Build desktop still validates plugins with `.cursor-plugin/plugin.json`. `plugin.schema.json` is an unmodified copy of the official Cursor plugin manifest schema at commit `14d9dfa06283faa94bf9931d3e98c189bc375680`.
 
 - Source: <https://github.com/cursor/plugins/blob/14d9dfa06283faa94bf9931d3e98c189bc375680/schemas/plugin.schema.json>
 - SHA-256: `732a1163ae72844f1cccc8bb9ea9a018ad013a35b47be4551bf9bdbc1d29234a`
