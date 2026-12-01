@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 4.2.0
+
 ### Changed
 
 - Reconcile RTK instructions with stable 1.3.0. `AGENTS.md` counts `@RTK.md` only as a whole line, and init leaves a sentence that mentions it. `CLAUDE.md` stays a substring check. Codex treats `RTK.EXE` as its hook binary; Cursor still requires the exact command `rtk hook cursor`. A deny or an ask that appears only after a line continuation is joined is a policy result, and Cursor prints `{}` for both deny and defer. Shell rewrite delegates call `rtk rewrite --`, and the Claude, Cursor, and Pi scripts refuse to rewrite below 0.25.0. A Claude swap leaves a filtered chain that includes an excluded command or `rtk`. `nix search` is the new built-in filter; `jj` compacting is `jj log` only; `rtk make` keeps the tail. An all-oversized `rtk gain` history is not empty, and `rtk gain --history --format json` reports recall output separately from `Saved`. Hook registration remains verified at RTK 1.0.0; the 1.3.0 behavior was read from the release notes and source and was not executed here.
