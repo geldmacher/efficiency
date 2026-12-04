@@ -1,6 +1,6 @@
 {
   "name": "geldmacher-efficiency-plugin-development",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "private": true,
   "description": "Development validation for the Geldmacher Efficiency Agent Plugins, Grok Build desktop (cursor host), Codex, and OpenCode targets.",
   "engines": {
