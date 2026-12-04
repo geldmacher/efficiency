@@ -15,7 +15,7 @@ const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim()
 test("public surface retains portable skills, matching commands and the Codex adapter", () => {
   const skills = readdirSync(join(defaultRoot, "skills")).filter((name) => existsSync(join(defaultRoot, "skills", name, "SKILL.md"))).sort();
   assert.deepEqual(skills, portableSkills);
-  assert.deepEqual(entries("commands", ".md"), portableSkills.map((name) => `${name}.md`));
+  assert.deepEqual(entries("commands", ".md"), portableSkills.map((name) => `${name}.md`).sort());
   assert.deepEqual(entries("agents", ".md"), ["efficiency-auditor.md", "rtk-filter-auditor.md"]);
   assert.deepEqual(entries("rules", ".mdc"), ["response-simplicity.mdc"]);
   const cursor = JSON.parse(read(".cursor-plugin/plugin.json"));
@@ -36,7 +36,7 @@ test("Cursor commands resolve to the identically named shared skill", () => {
 });
 
 test("only install and RTK update opt out of model invocation, without file scoping", () => {
-  assert.deepEqual([...userOnlySkills], ["install-new-release-from-repo", "rtk-update"]);
+  assert.deepEqual([...userOnlySkills], ["efficiency-install-release", "rtk-update"]);
   const directories = [
     ...portableSkills.map((name) => `skills/${name}`),
     "adapters/codex/skills/response-simplicity-setup",
@@ -58,10 +58,10 @@ test("only install and RTK update opt out of model invocation, without file scop
   }
   // Handoffs read the skill file. They do not require the target to stay in the model catalog.
   assert.match(read("skills/rtk-setup/SKILL.md"), /\]\(\.\.\/rtk-update\/SKILL\.md\)/);
-  assert.match(read("skills/install-new-release-from-repo/SKILL.md"), /\]\(\.\.\/rtk-update\/SKILL\.md\)/);
-  assert.match(read("skills/install-new-release-from-repo/SKILL.md"), /\]\(\.\.\/rtk-setup\/SKILL\.md\)/);
+  assert.match(read("skills/efficiency-install-release/SKILL.md"), /\]\(\.\.\/rtk-update\/SKILL\.md\)/);
+  assert.match(read("skills/efficiency-install-release/SKILL.md"), /\]\(\.\.\/rtk-setup\/SKILL\.md\)/);
   assert.match(read("skills/efficiency/SKILL.md"), /`rtk-setup` or `rtk-filter-design`/);
-  assert.doesNotMatch(read("skills/efficiency/SKILL.md"), /install-new-release-from-repo|rtk-update/);
+  assert.doesNotMatch(read("skills/efficiency/SKILL.md"), /efficiency-install-release|rtk-update/);
 });
 
 test("communication and specialized references remain reachable through their entrypoints", () => {

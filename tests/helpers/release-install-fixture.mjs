@@ -3,9 +3,9 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildPluginTargets } from "../../scripts/build-plugin-targets.mjs";
 import { inspectReleaseTarget } from "../../scripts/plugin-github-release.mjs";
-import { openCodeCommand } from "../../skills/install-new-release-from-repo/scripts/opencode-config.mjs";
-import { PLUGIN_NAME, EXPECTED_REPOSITORY, PROVENANCE_SCHEMA, RELEASE_HOSTS, assetName, canonicalJson, receiptForProvenance, sha256 } from "../../skills/install-new-release-from-repo/scripts/release-format.mjs";
-import { releaseManifestPath } from "../../skills/install-new-release-from-repo/scripts/release-archive.mjs";
+import { openCodeCommand } from "../../skills/efficiency-install-release/scripts/opencode-config.mjs";
+import { PLUGIN_NAME, EXPECTED_REPOSITORY, PROVENANCE_SCHEMA, RELEASE_HOSTS, assetName, canonicalJson, receiptForProvenance, sha256 } from "../../skills/efficiency-install-release/scripts/release-format.mjs";
+import { releaseManifestPath } from "../../skills/efficiency-install-release/scripts/release-archive.mjs";
 
 export function fixtureRelease(root, version = "3.2.1", { full = false, extraFiles = {} } = {}) {
   mkdirSync(root, { recursive: true });

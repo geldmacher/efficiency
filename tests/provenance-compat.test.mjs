@@ -6,13 +6,13 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { fixtureRelease, rewriteEvidence } from "./helpers/release-install-fixture.mjs";
-import { downloadLatest, installRelease, materializeSchema1View, verifyRelease } from "../skills/install-new-release-from-repo/scripts/install-release.mjs";
-import { assetName, buildSchema1Artifact, canonicalJson, receiptForProvenance, SCHEMA1_PROVENANCE_NAME, SCHEMA2_ANCHOR_NAME, sha256, validateProvenance } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
-import { downloadStableRelease, extractInstaller, verifyUpgradedRelease } from "../skills/install-new-release-from-repo/scripts/upgrade-from-schema1.mjs";
+import { downloadLatest, installRelease, materializeSchema1View, verifyRelease } from "../skills/efficiency-install-release/scripts/install-release.mjs";
+import { assetName, buildSchema1Artifact, canonicalJson, receiptForProvenance, SCHEMA1_PROVENANCE_NAME, SCHEMA2_ANCHOR_NAME, sha256, validateProvenance } from "../skills/efficiency-install-release/scripts/release-format.mjs";
+import { downloadStableRelease, extractInstaller, verifyUpgradedRelease } from "../skills/efficiency-install-release/scripts/upgrade-from-schema1.mjs";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
-const upgradeScript = join(root, "skills/install-new-release-from-repo/scripts/upgrade-from-schema1.mjs");
-const scriptDirectory = join(root, "skills/install-new-release-from-repo/scripts");
+const upgradeScript = join(root, "skills/efficiency-install-release/scripts/upgrade-from-schema1.mjs");
+const scriptDirectory = join(root, "skills/efficiency-install-release/scripts");
 
 function workspace(t) {
   const path = mkdtempSync(join(tmpdir(), "efficiency-provenance-"));
@@ -22,7 +22,7 @@ function workspace(t) {
 
 function currentScripts() {
   return Object.fromEntries(readdirSync(scriptDirectory).filter((name) => name.endsWith(".mjs")).map((name) => [
-    `skills/install-new-release-from-repo/scripts/${name}`,
+    `skills/efficiency-install-release/scripts/${name}`,
     readFileSync(join(scriptDirectory, name)),
   ]));
 }
@@ -123,6 +123,23 @@ test("a tampered schema 1 artifact fails before installation", (t) => {
   assert.throws(() => verifyRelease(fixture.directory, "cursor"), /schema-1 provenance commitment does not match/);
 });
 
+test("the v4.3.0 installer can update to a bundle with the renamed skill", async (t) => {
+  const temp = workspace(t);
+  const previous = fixtureRelease(join(temp, "previous"), "4.3.0");
+  const next = fixtureRelease(join(temp, "next"), "5.0.0", { full: true });
+  const historical = await loadTagInstaller(t, "v4.3.0");
+  const home = join(temp, "home");
+  mkdirSync(home);
+  historical.installRelease(historical.verifyRelease(previous.directory, "cursor"), { home });
+  const verified = historical.verifyRelease(next.directory, "cursor");
+  const installed = historical.installRelease(verified, { home });
+  const compatibilityEntry = join(installed.destination, "skills/install-new-release-from-repo/scripts/install-release.mjs");
+  const compatibility = await import(pathToFileURL(compatibilityEntry).href);
+  assert.equal(compatibility.verifyRelease(next.directory, "cursor").provenance.version, "5.0.0");
+  assert.match(execFileSync(process.execPath, [compatibilityEntry, "--help"], { encoding: "utf8" }), /Usage: node install-release.mjs/);
+  assert.match(readFileSync(join(installed.destination, "skills/efficiency-install-release/SKILL.md"), "utf8"), /^name: efficiency-install-release$/m);
+});
+
 test("an unknown provenance schema names the manual upgrade and does not install", (t) => {
   const temp = workspace(t);
   const fixture = fixtureRelease(join(temp, "source"));
@@ -148,7 +165,7 @@ test("an unknown provenance schema names the manual upgrade and does not install
 test("an unknown schema installs only when the schema 2 anchor and archive verifier agree", (t) => {
   const temp = workspace(t);
   const agreeing = fixtureRelease(join(temp, "agree"), "3.2.1", {
-    extraFiles: { "skills/install-new-release-from-repo/scripts/install-release.mjs": agreeingStub },
+    extraFiles: { "skills/efficiency-install-release/scripts/install-release.mjs": agreeingStub },
   });
   asUnknownSchema(agreeing.directory);
   const verified = verifyRelease(agreeing.directory, "cursor");
@@ -169,7 +186,7 @@ test("an unknown schema installs only when the schema 2 anchor and archive verif
   assert.throws(() => verifyRelease(refusing.directory, "cursor"), /schema 99 is not supported[\s\S]*embedded verifier rejected/);
 
   const disagreeing = fixtureRelease(join(temp, "disagree"), "3.2.1", {
-    extraFiles: { "skills/install-new-release-from-repo/scripts/install-release.mjs": disagreeingStub },
+    extraFiles: { "skills/efficiency-install-release/scripts/install-release.mjs": disagreeingStub },
   });
   asUnknownSchema(disagreeing.directory);
   assert.throws(() => verifyRelease(disagreeing.directory, "cursor"), /embedded verifier disagreed with the schema-2 anchor/);

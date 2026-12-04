@@ -40,11 +40,6 @@ if (!target?.archive_sha256 || verified.provenance.version == null) throw new Er
 process.stdout.write(JSON.stringify({ version: verified.provenance.version, archive_sha256: target.archive_sha256 }));
 `;
 
-function installerScriptRelative(host) {
-  const skill = host === "opencode" ? "efficiency-install-release" : "install-new-release-from-repo";
-  return `skills/${skill}/scripts/install-release.mjs`;
-}
-
 function assertIdentity(provenance, expectedVersion) {
   if (provenance.repository !== EXPECTED_REPOSITORY || !stableVersion.test(provenance.version)
     || (expectedVersion && provenance.version !== expectedVersion)
@@ -52,8 +47,10 @@ function assertIdentity(provenance, expectedVersion) {
 }
 
 function assertEmbeddedVerifierAgrees(entries, directory, host, anchor) {
-  const relativeScript = installerScriptRelative(host);
-  if (!entries.some((entry) => entry.relativePath === relativeScript)) throw new Error("verified archive has no release installer");
+  const candidates = ["skills/efficiency-install-release/scripts/install-release.mjs"];
+  if (host !== "opencode") candidates.push("skills/install-new-release-from-repo/scripts/install-release.mjs");
+  const relativeScript = candidates.find((candidate) => entries.some((entry) => entry.relativePath === candidate));
+  if (!relativeScript) throw new Error("verified archive has no release installer");
   const temp = mkdtempSync(join(tmpdir(), "efficiency-verifier-"));
   try {
     for (const entry of entries) {

@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- Use `/efficiency-install-release` in Grok Build and `$geldmacher-efficiency:efficiency-install-release` in Codex. The released Grok Build and Codex packages retain the script address used by older installers.
+- Notify the Geldmacher Marketplace when a stable release is published.
+
 ## 4.3.0
 
 ### Added

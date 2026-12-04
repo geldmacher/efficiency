@@ -15,7 +15,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { parseDocument } from "yaml";
 
-import { OPENCODE_COMPATIBILITY, openCodeCommand } from "../skills/install-new-release-from-repo/scripts/opencode-config.mjs";
+import { OPENCODE_COMPATIBILITY, openCodeCommand } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
 import {
   portableSkills,
   openCodePortableSkills,

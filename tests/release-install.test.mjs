@@ -6,14 +6,14 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { downloadLatest, installRelease, marketplaceDocument, verifyRelease } from "../skills/install-new-release-from-repo/scripts/install-release.mjs";
-import { readReleaseArchive } from "../skills/install-new-release-from-repo/scripts/release-archive.mjs";
-import { assetName, sha256 } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
+import { downloadLatest, installRelease, marketplaceDocument, verifyRelease } from "../skills/efficiency-install-release/scripts/install-release.mjs";
+import { readReleaseArchive } from "../skills/efficiency-install-release/scripts/release-archive.mjs";
+import { assetName, sha256 } from "../skills/efficiency-install-release/scripts/release-format.mjs";
 import { fixtureRelease, rewriteEvidence, writeCodexDriver } from "./helpers/release-install-fixture.mjs";
-import { openCodeCommand, openCodePaths, openCodeSkillsPath } from "../skills/install-new-release-from-repo/scripts/opencode-config.mjs";
+import { openCodeCommand, openCodePaths, openCodeSkillsPath } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const installer = join(root, "skills", "install-new-release-from-repo", "scripts", "install-release.mjs");
+const installer = join(root, "skills", "efficiency-install-release", "scripts", "install-release.mjs");
 function workspace(t) {
   const path = mkdtempSync(join(tmpdir(), "efficiency-release-install-test-"));
   t.after(() => rmSync(path, { recursive: true, force: true }));

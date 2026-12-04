@@ -17,14 +17,12 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { checkLinks } from "./check-links.mjs";
-import { openCodeCommand, OPENCODE_COMPATIBILITY } from "../skills/install-new-release-from-repo/scripts/opencode-config.mjs";
+import { openCodeCommand, OPENCODE_COMPATIBILITY } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
 import { validateAgentPlugin, validateCodexPlugin, validateOpenCodePackage, validatePlugin } from "./validate-plugin.mjs";
 
 import {
   portableSkills,
   openCodePortableSkills,
-  releaseInstallerSkill,
-  openCodeReleaseInstallerSkill,
   codexAdapterSkill,
   userOnlySkills,
 } from "./plugin-components.mjs";
@@ -41,11 +39,12 @@ const commonFiles = [
   "docs/installation.md", "docs/usage.md",
   ...portableSkills.map((name) => `skills/${name}`),
 ];
+const legacyInstaller = "skills/install-new-release-from-repo/scripts/install-release.mjs";
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
   cursor: [".cursor-plugin", "agents", "commands", "rules", "README.md", ...commonFiles],
   codex: [".codex-plugin", "README.md", ...commonFiles],
-  opencode: commonFiles.filter((path) => path !== `skills/${releaseInstallerSkill}`),
+  opencode: commonFiles,
 };
 const developmentRoots = [".agents", ".build", ".cursor", ".git", "adapters", "node_modules", "targets", "test", "tests"];
 
@@ -284,12 +283,11 @@ const invocationFlag = /^disable-model-invocation:\s*true$/m;
 function assertInvocationFlags(destination, target) {
   const names = target === "codex" ? [...portableSkills, codexAdapterSkill] : [...portableSkills];
   for (const name of names) {
-    const directory = target === "opencode" && name === releaseInstallerSkill ? openCodeReleaseInstallerSkill : name;
-    const text = readFileSync(join(destination, "skills", directory, "SKILL.md"), "utf8");
+    const text = readFileSync(join(destination, "skills", name, "SKILL.md"), "utf8");
     const flagged = invocationFlag.test(text);
     const shouldFlag = (target === "cursor" || target === "opencode") && userOnlySkills.includes(name);
     if (flagged !== shouldFlag) {
-      throw new Error(`${target} ${directory} explicit-only flag is ${flagged ? "present" : "absent"}`);
+      throw new Error(`${target} ${name} explicit-only flag is ${flagged ? "present" : "absent"}`);
     }
   }
 }
@@ -321,17 +319,15 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
   for (const target of targets) {
     const destination = destinations[target];
     for (const item of allowed[target]) copyAllowed(projectRoot, destination, item);
+    if (target === "cursor" || target === "codex") {
+      copyMapped(projectRoot, destination, "adapters/release-compat/install-release.mjs", legacyInstaller);
+    }
     if (target === "codex") {
       copyMapped(projectRoot, destination, codexAdapterSource, `skills/${codexAdapterSkill}`);
       copyMapped(projectRoot, destination, `${codexAdapterSource}/references/response-simplicity.md`, "AGENTS.md");
     }
     if (target === "opencode") {
       copyMapped(projectRoot, destination, "targets/opencode/.opencode-plugin", ".opencode-plugin");
-      const installerSource = `skills/${releaseInstallerSkill}`;
-      const installerTarget = `skills/${openCodeReleaseInstallerSkill}`;
-      copyMapped(projectRoot, destination, installerSource, installerTarget);
-      copyMapped(projectRoot, destination, `${installerSource}/SKILL.md`, `${installerTarget}/SKILL.md`,
-        (text) => text.replace(`\nname: ${releaseInstallerSkill}\n`, `\nname: ${openCodeReleaseInstallerSkill}\n`));
       copyMapped(projectRoot, destination, "targets/opencode/README.md", "README.md", (text) => text.replaceAll("../../docs/", "docs/").replaceAll("../../skills/", "skills/"));
       for (const name of openCodePortableSkills) {
         const output = resolve(destination, "commands", `${name}.md`);

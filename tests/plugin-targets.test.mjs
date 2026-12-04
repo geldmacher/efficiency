@@ -120,23 +120,20 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       assert.deepEqual(withoutInvocationFlag(cursorSnapshot), portableSnapshot,
         `${name} differs between Agent Plugins and Cursor`);
       assert.deepEqual(codexSnapshot, portableSnapshot, `${name} differs between Agent Plugins and Codex`);
-      const openCodeName = name === releaseInstallerSkill ? openCodeReleaseInstallerSkill : name;
-      const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", openCodeName));
-      assert.equal(flagged(openCodeSnapshot), userOnlySkills.includes(name), openCodeName);
-      const normalizedOpenCode = withoutInvocationFlag(openCodeSnapshot);
-      if (name === releaseInstallerSkill) {
-        assert.equal(existsSync(join(first.opencode.path, "skills", name)), false);
-        assert.match(String(openCodeSnapshot["SKILL.md"]), new RegExp(`^name: ${openCodeName}$`, "m"));
-        normalizedOpenCode["SKILL.md"] = Buffer.from(String(normalizedOpenCode["SKILL.md"]).replace(
-          `\nname: ${openCodeName}\n`, `\nname: ${name}\n`,
-        ));
-      }
-      assert.deepEqual(normalizedOpenCode, portableSnapshot, `${openCodeName} differs in OpenCode`);
+      const openCodeSnapshot = directorySnapshot(join(first.opencode.path, "skills", name));
+      assert.equal(flagged(openCodeSnapshot), userOnlySkills.includes(name), name);
+      assert.deepEqual(withoutInvocationFlag(openCodeSnapshot), portableSnapshot, `${name} differs in OpenCode`);
     }
+    for (const host of ["cursor", "codex"]) {
+      const legacy = join(first[host].path, "skills", "install-new-release-from-repo");
+      assert.equal(existsSync(join(legacy, "SKILL.md")), false);
+      assert.equal(existsSync(join(legacy, "scripts", "install-release.mjs")), true);
+    }
+    assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
     assert.deepEqual(readdirSync(join(first.cursor.path, "commands")).sort(), [
       "context-optimization.md",
+      "efficiency-install-release.md",
       "efficiency.md",
-      "install-new-release-from-repo.md",
       "rtk-filter-design.md",
       "rtk-setup.md",
       "rtk-update.md",

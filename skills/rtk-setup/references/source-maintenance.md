@@ -7,7 +7,7 @@ The RTK update request in this source context includes the affected instruction 
 - `rtk-setup` and `rtk-update` entrypoints, shared lifecycle/integration guidance, Grok Build (`references/cursor.md`) and Codex references and processor fixtures;
 - `rtk-filter-design` command coverage, custom filter schema, trust and output fidelity;
 - `efficiency/references/rtk-evidence.md` tracking and evidence interpretation;
-- `install-new-release-from-repo` optional RTK inspection/offer and permission boundaries;
+- `efficiency-install-release` optional RTK inspection/offer and permission boundaries;
 - dependent commands, usage/installation docs, runtime smokes, packaged assets and acceptance tests.
 
 Correct evidence-backed contradictions and missing required paths; leave unaffected instructions alone. Distinguish native configuration, processor behavior, live host rewriting/approvals, output quality, and savings. Preserve custom/user-owned global settings. RTK-generated `RTK.md` stays owned by native init, with necessary local additions retained separately in user-owned instructions.

@@ -65,13 +65,13 @@ If you already have Efficiency 3.3.0 or newer, use its installed update skill.
 **Grok Build:**
 
 ```text
-/install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for Grok Build.
+/efficiency-install-release Update Efficiency to the latest stable GitHub Release for Grok Build.
 ```
 
 **Codex:**
 
 ```text
-$geldmacher-efficiency:install-new-release-from-repo Update Efficiency to the latest stable GitHub Release for Codex.
+$geldmacher-efficiency:efficiency-install-release Update Efficiency to the latest stable GitHub Release for Codex.
 ```
 
 **OpenCode:**
@@ -470,7 +470,7 @@ For a manual install, place the complete older package with the [Grok Build](#gr
 
 This section is the procedure for the agent receiving the first-install request above. It verifies the downloaded package before running its installer.
 
-The command is included from release 3.3.0 onward, with `skills/install-new-release-from-repo/SKILL.md`. For older releases, use the manual installation sections below and report that the command is not part of the selected release.
+The command is included from release 3.3.0 onward, with `skills/efficiency-install-release/SKILL.md`. For older releases, use the manual installation sections below and report that the command is not part of the selected release.
 
 The receiving agent performs these steps without requiring a development checkout:
 
@@ -478,7 +478,7 @@ The receiving agent performs these steps without requiring a development checkou
 2. Download the matching `geldmacher-efficiency-<host>-v<version>.zip`, `SHA256SUMS`, and `provenance.json` from that release into a new temporary directory. The archive URL must be under `https://github.com/geldmacher/efficiency/releases/download/<tag>/`. Do not run downloaded code yet.
 3. Verify exactly the selected ZIP and `provenance.json` using the checksum recipes below. Confirm provenance identifies `geldmacher-efficiency`, `geldmacher/efficiency`, the selected version/tag, and that selected archive. These checks establish consistency with assets obtained from the expected GitHub repository; they are not independent release signatures.
 4. Inspect the ZIP with the agent's available archive inspection tools before extraction. Require one `geldmacher-efficiency/` root, regular files/directories only, and reject links, absolute paths, `..`, duplicate paths, backslashes, Windows drive/device paths, and double nesting. Extract only into another newly created temporary directory, never directly into an installed plugin. If safe archive inspection is unavailable, stop with that prerequisite rather than executing an unchecked installer.
-5. Locate `skills/install-new-release-from-repo/scripts/install-release.mjs` inside the verified plugin directory for Grok Build and Codex. For OpenCode, use `skills/efficiency-install-release/scripts/install-release.mjs`, or the original path in older archives. Invoke it with the selected host and `--release-dir` pointing at the downloaded ZIP/checksum/provenance directory, first with `--dry-run`. Grok Build uses `--host cursor`. It revalidates the archive structure, receipt, manifest, file count and content hash before any installation. If the selected release predates the helper, follow the manual host procedure below instead.
+5. Locate `skills/efficiency-install-release/scripts/install-release.mjs` inside the verified plugin directory for Grok Build and Codex. For OpenCode, use `skills/efficiency-install-release/scripts/install-release.mjs`, or the original path in older archives. Invoke it with the selected host and `--release-dir` pointing at the downloaded ZIP/checksum/provenance directory, first with `--dry-run`. Grok Build uses `--host cursor`. It revalidates the archive structure, receipt, manifest, file count and content hash before any installation. If the selected release predates the helper, follow the manual host procedure below instead.
 6. Apply with the same helper, host and `--release-dir`, omitting `--dry-run`, under the user's installation request. Follow the helper's conflict and native permission messages, then clean up only the temporary download/extraction directories from this invocation. Finish with the reported host activation step. Roll back by installing an older GitHub release.
 
 ## Installed skill and direct helper usage
@@ -635,7 +635,7 @@ Skill ids are the directory names. `efficiency`, `context-optimization`, `rtk-se
 
 The manifest's `opencodeCompatibility` value is `2.1.2`. Do not add `CLAUDE.md`, `opencode/slash`, or `opencode/autoinvoke: false`. Do not install this package into `~/.agents/skills` or `~/.claude/skills`.
 
-For an update, replace the whole package directory. Keep the skills path. Replace only Efficiency command files. Use `/efficiency-install-release` or `@efficiency-install-release` to update from OpenCode. A leftover `/install-new-release-from-repo` from an older release is shared by name and may belong to another installation. Leave it in place unless you can identify its owner and no longer need it. Start a new session and check `@efficiency` and `/efficiency`.
+For an update, replace the whole package directory. Keep the skills path. Replace only Efficiency command files. Use `/efficiency-install-release` or `@efficiency-install-release` to update from OpenCode. A leftover `/efficiency-install-release` from an older release is shared by name and may belong to another installation. Leave it in place unless you can identify its owner and no longer need it. Start a new session and check `@efficiency` and `/efficiency`.
 
 To uninstall, run `npm run deploy:uninstall` from a development checkout, or remove only Efficiency's skills entries, Efficiency command files whose ownership can be verified, and `~/.config/opencode/geldmacher-efficiency`. Preserve all unrelated entries and commands and leave `opencode.jsonc` in place.
 

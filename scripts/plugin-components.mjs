@@ -1,5 +1,5 @@
-export const releaseInstallerSkill = "install-new-release-from-repo";
-export const openCodeReleaseInstallerSkill = "efficiency-install-release";
+export const releaseInstallerSkill = "efficiency-install-release";
+export const openCodeReleaseInstallerSkill = releaseInstallerSkill;
 
 export const portableSkills = Object.freeze([
   "context-optimization",
@@ -17,6 +17,4 @@ export const userOnlySkills = Object.freeze([
 ]);
 export const codexAdapterSkill = "response-simplicity-setup";
 
-export const openCodePortableSkills = Object.freeze(portableSkills.map((name) => (
-  name === releaseInstallerSkill ? openCodeReleaseInstallerSkill : name
-)));
+export const openCodePortableSkills = portableSkills;
