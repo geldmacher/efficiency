@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
-import { RELEASE_HOSTS } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
+import { RELEASE_HOSTS } from "../skills/efficiency-install-release/scripts/release-format.mjs";
 
 const read = (path) => readFileSync(join(defaultRoot, path), "utf8");
 

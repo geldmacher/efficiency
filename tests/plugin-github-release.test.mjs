@@ -32,7 +32,7 @@ import {
   releaseNotesFromChangelog,
   verifyPreparedRelease,
 } from "../scripts/plugin-github-release.mjs";
-import { releaseBundleNames, validateProvenance } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
+import { releaseBundleNames, validateProvenance } from "../skills/efficiency-install-release/scripts/release-format.mjs";
 
 const version = "1.2.3";
 

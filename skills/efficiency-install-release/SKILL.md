@@ -1,5 +1,5 @@
 ---
-name: install-new-release-from-repo
+name: efficiency-install-release
 description: Install or update the Efficiency plugin from its latest stable GitHub Release for Grok Build (formerly Cursor), Codex, or OpenCode 2.1.2. Supports installation previews; excludes publishing releases and deploying development checkouts.
 disable-model-invocation: true
 ---

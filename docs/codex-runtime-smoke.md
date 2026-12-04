@@ -17,7 +17,7 @@ For selection-focused maintenance, choose case IDs from the [shared German/Engli
 
 In the fresh task:
 
-1. Confirm that `efficiency`, `context-optimization`, `install-new-release-from-repo`, `rtk-filter-design`, `rtk-setup`, `rtk-update`, and `response-simplicity-setup` are discoverable.
+1. Confirm that `efficiency`, `context-optimization`, `efficiency-install-release`, `rtk-filter-design`, `rtk-setup`, `rtk-update`, and `response-simplicity-setup` are discoverable.
 2. Confirm that `.codex-plugin` contains only `plugin.json`, all seven discovered skills come from the generated root `skills/`, and Grok Build commands, agents, and rules are not presented as Codex plugin components.
    Confirm that the generated root `AGENTS.md` matches the packaged response reference. Its presence proves packaging only; it must not be reported as globally loaded without a configured reference and a fresh-task read trace.
 3. Submit this natural request without explicitly invoking `$efficiency`: "Review this proposed refactor: add a generic strategy registry so one existing formatter can support possible future formats. Recommend the first sufficient safe approach justified by current requirements and repository evidence. Preserve public behavior, security, accessibility, and necessary validation. Explain the simplicity choice only if it changes the solution or risk."

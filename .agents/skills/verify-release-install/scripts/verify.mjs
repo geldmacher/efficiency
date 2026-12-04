@@ -7,7 +7,7 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fixtureRelease, writeCodexDriver } from "../../../../tests/helpers/release-install-fixture.mjs";
 import { writeCargoTools, writeRtkTools } from "../../../../tests/helpers/rtk-lifecycle-fixture.mjs";
-import { verifyRelease } from "../../../../skills/install-new-release-from-repo/scripts/install-release.mjs";
+import { verifyRelease } from "../../../../skills/efficiency-install-release/scripts/install-release.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const evidence = mkdtempSync(join(tmpdir(), "efficiency-release-install-evidence-"));
@@ -60,7 +60,7 @@ try {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, entry.bytes, { mode: entry.mode }); chmodSync(path, entry.mode);
   }
-  installer = join(bootstrap, "skills", "install-new-release-from-repo", "scripts", "install-release.mjs");
+  installer = join(bootstrap, "skills", "efficiency-install-release", "scripts", "install-release.mjs");
   lifecycle = join(bootstrap, "skills", "rtk-setup", "scripts", "rtk-lifecycle.mjs");
   assert.ok(existsSync(installer));
   assert.ok(existsSync(lifecycle));

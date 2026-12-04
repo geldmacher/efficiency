@@ -4,8 +4,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { releaseManifestPath } from "../skills/install-new-release-from-repo/scripts/release-archive.mjs";
-import { PLUGIN_NAME, RELEASE_HOSTS, assetName, canonicalJson, contentSummary, receiptForProvenance, sha256 } from "../skills/install-new-release-from-repo/scripts/release-format.mjs";
+import { releaseManifestPath } from "../skills/efficiency-install-release/scripts/release-archive.mjs";
+import { PLUGIN_NAME, RELEASE_HOSTS, assetName, canonicalJson, contentSummary, receiptForProvenance, sha256 } from "../skills/efficiency-install-release/scripts/release-format.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const version = "0.0.1";
@@ -80,7 +80,7 @@ if (process.env.GITHUB_ACTIONS === "true" && existsSync(join(root, "node_modules
 const isolated = mkdtempSync(join(tmpdir(), "efficiency-installer-smoke-"));
 try {
   const scripts = join(isolated, "scripts");
-  cpSync(join(root, "skills", "install-new-release-from-repo", "scripts"), scripts, { recursive: true });
+  cpSync(join(root, "skills", "efficiency-install-release", "scripts"), scripts, { recursive: true });
   if (existsSync(join(scripts, "node_modules"))) throw new Error("isolated installer copy contains node_modules");
   const installer = join(scripts, "install-release.mjs");
   const env = { ...process.env };

@@ -8,7 +8,7 @@ import test from "node:test";
 import { parse as parseJsonc } from "jsonc-parser";
 import { buildPluginTargets } from "../scripts/build-plugin-targets.mjs";
 import { openCodeReleaseInstallerSkill } from "../scripts/plugin-components.mjs";
-import { parseOpenCodeJsonc } from "../skills/install-new-release-from-repo/scripts/opencode-config.mjs";
+import { parseOpenCodeJsonc } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -89,8 +89,8 @@ test("a built package parses OpenCode JSONC without a vendored parser", () => {
 test("the release installer prints help from a skill copy with no installed packages", (t) => {
   const copy = mkdtempSync(join(tmpdir(), "efficiency-installer-help-"));
   t.after(() => rmSync(copy, { recursive: true, force: true }));
-  const skill = join(copy, "install-new-release-from-repo");
-  cpSync(join(root, "skills", "install-new-release-from-repo"), skill, { recursive: true });
+  const skill = join(copy, "efficiency-install-release");
+  cpSync(join(root, "skills", "efficiency-install-release"), skill, { recursive: true });
   assert.equal(existsSync(join(skill, "scripts", "node_modules")), false);
   const env = { ...process.env };
   delete env.NODE_PATH;

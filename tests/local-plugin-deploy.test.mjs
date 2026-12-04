@@ -25,10 +25,10 @@ import {
   uninstallOpenCodeDeployment,
   validateBundle,
 } from "../scripts/local-plugin-deploy.mjs";
-import { openCodeCommand, openCodeSkillsPath, updateOpenCodeDocument } from "../skills/install-new-release-from-repo/scripts/opencode-config.mjs";
+import { openCodeCommand, openCodeSkillsPath, updateOpenCodeDocument } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
 
-import { marketplaceDocument } from "../skills/install-new-release-from-repo/scripts/codex-install.mjs";
+import { marketplaceDocument } from "../skills/efficiency-install-release/scripts/codex-install.mjs";
 
 test("full deployment validates plugin output once inside release-check", () => {
   const scripts = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
