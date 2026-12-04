@@ -163,7 +163,7 @@ Skill ids are the directory names. `efficiency`, `context-optimization`, `rtk-se
 
 The manifest's `opencodeCompatibility` value is `2.1.2`. Do not add `CLAUDE.md`, `opencode/slash`, or `opencode/autoinvoke: false`. Do not install this package into `~/.agents/skills` or `~/.claude/skills`.
 
-For an update, replace the whole package directory. Keep the skills path. Replace only Efficiency command files. Leave it in place unless you can identify its owner and no longer need it. Start a new session and check `@efficiency` and `/efficiency`.
+For an update, replace the whole package directory. Keep the skills path. Replace only command files whose ownership you can verify. Start a new session and check `@efficiency` and `/efficiency`.
 
 To uninstall, run `npm run deploy:uninstall` from a development checkout, or remove only Efficiency's skills entries, Efficiency command files whose ownership can be verified, and `~/.config/opencode/geldmacher-efficiency`. Preserve all unrelated entries and commands and leave `opencode.jsonc` in place.
 
