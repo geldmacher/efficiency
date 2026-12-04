@@ -25,15 +25,11 @@ export function supportedProvenanceSchema(schema) {
   return Object.hasOwn(PROVENANCE_HOSTS, schema);
 }
 
-export function unsupportedProvenanceSchemaError(schema, host = "cursor|codex|opencode") {
+export function unsupportedProvenanceSchemaError(schema) {
   const label = Number.isInteger(schema) ? String(schema) : "unrecognized";
   return [
-    `provenance.json schema ${label} is not supported by this updater (supported schemas: 1, 2).`,
-    "Verification was not skipped and nothing was installed.",
-    "Efficiency 3.6.0 through 3.10.0 accept only schema 1, so they reject schema 2 provenance.json before replacing files.",
-    "Verify SHA256SUMS, then run the installer from the verified archive instead of the installed copy:",
-    `node upgrade-from-schema1.mjs --host ${host} --download-dir <new-directory>.`,
-    'See docs/installation.md, section "Update from Efficiency 3.6.0 through 3.10.0".',
+    `provenance.json schema ${label} is unsupported (supported schemas: 1, 2).`,
+    "Use the Geldmacher Marketplace or the verified ZIP procedure in docs/installation.md.",
   ].join(" ");
 }
 

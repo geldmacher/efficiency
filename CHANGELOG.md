@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.0.0
+
+### Changed
+
+- Use the central Geldmacher Marketplace for installation and updates. Standardize the verified release ZIP instructions and keep developer deployments separate.
+
+### Removed
+
+- Remove the standalone marketplace and the previous release installer entry points.
+
 ## 5.0.0
 
 ### Changed

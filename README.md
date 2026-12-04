@@ -18,7 +18,7 @@ Efficiency is a plugin for **Grok Build (formerly Cursor), Codex, and OpenCode 2
 
 ### 1. Install and activate
 
-Use the [installation request below](#install-from-a-release) or follow the [manual installation steps](docs/installation.md#manual-installation). Complete your app's [activation steps](docs/installation.md#finish-installation): reload Grok Build, or run Developer: Reload Window, or, after installation is complete in Codex, start a new task.
+Install and update `geldmacher-efficiency` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For manual installation, use the [verified release ZIP instructions](docs/installation.md#manual-installation).
 
 Grok Build desktop still uses the Cursor plugin layout. The release host is `cursor`, the manifest is `.cursor-plugin/plugin.json`, and local development installs to `~/.cursor/plugins/local/geldmacher-efficiency`. Rules, skills, and hook events stay on that layout. The Grok Build Terminal UI (`grok`) is a separate product and is not an install target.
 
@@ -75,45 +75,9 @@ Give your agent the task you want completed. In Grok Build, or once the optional
 
 The [usage guide](docs/usage.md) has copyable requests for both apps, expected results, and next steps. Efficiency keeps agreed requirements and necessary checks intact. Optional **RTK** reduces terminal output; that alone does not establish lower total task cost.
 
-## Install from a release
+## Install and update
 
-You need Grok Build, Codex, or OpenCode 2.1.2 with plugin support, **Node.js 22 or newer**, and access to GitHub. You do not need to clone this repository. OpenCode support is `@opencode/cli` 2.1.2, not the `opencode-ai` 1.x package. Grok Build desktop uses the `cursor` release archive; do not look for a `grok` package.
-
-Copy this request into Grok Build, Codex, or OpenCode:
-
-```text
-Install the latest stable Efficiency release from
-https://github.com/geldmacher/efficiency for my current app.
-Follow https://github.com/geldmacher/efficiency/blob/main/docs/installation.md,
-section "First installation without the skill".
-Verify the release before installing and tell me whether a reload or new task is needed.
-```
-
-Your agent downloads and verifies the release, installs it for your app, and reports any remaining activation step. For a manual installation, use the [latest stable GitHub Release](https://github.com/geldmacher/efficiency/releases/latest) and follow the [verification and installation procedure](docs/installation.md#manual-installation).
-
-## Update from a release
-
-Use the installed update skill:
-
-**Grok Build:**
-
-```text
-/efficiency-install-release Update Efficiency to the latest stable GitHub Release for Grok Build.
-```
-
-**Codex:**
-
-```text
-$geldmacher-efficiency:efficiency-install-release Update Efficiency to the latest stable GitHub Release for Codex.
-```
-
-**OpenCode:**
-
-```text
-@efficiency-install-release Update Efficiency to the latest stable GitHub Release for OpenCode.
-```
-
-Grok Build and OpenCode load this update skill only from an explicit request such as the ones above. Codex can also select it when the wording matches. If the skill is missing, or an install from 3.6.0 through 3.10.0 reports that `provenance.json` is invalid, use the [one-time upgrade](docs/installation.md#update-from-efficiency-360-through-3100) instead of retrying that installed helper. For manual updates, follow the [replacement and activation steps](docs/installation.md#manual-update). The [installation guide](docs/installation.md) also covers previews and recovery.
+Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-efficiency` and follow the steps for your host. For a manual installation or rollback, follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Development checkouts use the separate developer deployment workflow.
 
 ## Learn more
 

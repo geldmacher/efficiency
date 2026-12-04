@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
-import { RELEASE_HOSTS } from "../skills/efficiency-install-release/scripts/release-format.mjs";
+import { RELEASE_HOSTS } from "../scripts/lib/release-format.mjs";
 
 const read = (path) => readFileSync(join(defaultRoot, path), "utf8");
 
@@ -31,11 +31,11 @@ test("shared manifests name Grok Build and keep the cursor keyword", () => {
 
 test("installation guide keeps the Cursor plugin layout for Grok Build desktop", () => {
   const guide = read("docs/installation.md");
-  assert.match(guide, /Grok Build desktop, renamed from Cursor on 2026-11-30/);
+  assert.match(guide, /Grok Build \(formerly Cursor\) desktop/);
   assert.match(guide, /~\/\.cursor\/plugins\/local\/geldmacher-efficiency/);
   assert.match(guide, /\.cursor-plugin\/plugin\.json/);
   assert.match(guide, /\$\{CURSOR_PLUGIN_ROOT\}/);
-  assert.match(guide, /--host cursor/);
+  assert.match(guide, /package key `cursor`/);
   assert.match(guide, /not a release host/);
   assert.doesNotMatch(guide, /\.grok-plugin/);
   assert.match(read("README.md"), /~\/\.cursor\/plugins\/local\/geldmacher-efficiency/);

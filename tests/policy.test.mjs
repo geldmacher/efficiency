@@ -35,8 +35,8 @@ test("Cursor commands resolve to the identically named shared skill", () => {
   }
 });
 
-test("only install and RTK update opt out of model invocation, without file scoping", () => {
-  assert.deepEqual([...userOnlySkills], ["efficiency-install-release", "rtk-update"]);
+test("only RTK update opts out of model invocation, without file scoping", () => {
+  assert.deepEqual([...userOnlySkills], ["rtk-update"]);
   const directories = [
     ...portableSkills.map((name) => `skills/${name}`),
     "adapters/codex/skills/response-simplicity-setup",
@@ -58,8 +58,6 @@ test("only install and RTK update opt out of model invocation, without file scop
   }
   // Handoffs read the skill file. They do not require the target to stay in the model catalog.
   assert.match(read("skills/rtk-setup/SKILL.md"), /\]\(\.\.\/rtk-update\/SKILL\.md\)/);
-  assert.match(read("skills/efficiency-install-release/SKILL.md"), /\]\(\.\.\/rtk-update\/SKILL\.md\)/);
-  assert.match(read("skills/efficiency-install-release/SKILL.md"), /\]\(\.\.\/rtk-setup\/SKILL\.md\)/);
   assert.match(read("skills/efficiency/SKILL.md"), /`rtk-setup` or `rtk-filter-design`/);
   assert.doesNotMatch(read("skills/efficiency/SKILL.md"), /efficiency-install-release|rtk-update/);
 });

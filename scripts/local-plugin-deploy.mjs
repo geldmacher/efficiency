@@ -19,7 +19,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { marketplaceDocument, codexList, codexSourceInstallation, cacheState, installCodex } from "../skills/efficiency-install-release/scripts/codex-install.mjs";
+import { marketplaceDocument, codexList, codexSourceInstallation, cacheState, installCodex } from "./lib/codex-install.mjs";
 import {
   applyOpenCodeChanges,
   assertStandardOpenCodeConfig,
@@ -28,7 +28,7 @@ import {
   planOpenCodeChanges,
   rollbackOpenCodeChanges,
   uninstallOpenCodeDeployment,
-} from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
+} from "./lib/opencode-config.mjs";
 
 export { uninstallOpenCodeDeployment };
 
