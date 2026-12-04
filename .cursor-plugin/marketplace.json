@@ -1,0 +1,12 @@
+{
+  "name": "geldmacher-efficiency",
+  "owner": {
+    "name": "Geldmacher"
+  },
+  "plugins": [
+    {
+      "name": "geldmacher-efficiency",
+      "source": "."
+    }
+  ]
+}
