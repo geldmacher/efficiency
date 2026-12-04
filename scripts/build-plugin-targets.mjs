@@ -17,7 +17,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { checkLinks } from "./check-links.mjs";
-import { openCodeCommand, OPENCODE_COMPATIBILITY } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
+import { openCodeCommand, OPENCODE_COMPATIBILITY } from "./lib/opencode-config.mjs";
 import { validateAgentPlugin, validateCodexPlugin, validateOpenCodePackage, validatePlugin } from "./validate-plugin.mjs";
 
 import {
@@ -39,7 +39,6 @@ const commonFiles = [
   "docs/installation.md", "docs/usage.md",
   ...portableSkills.map((name) => `skills/${name}`),
 ];
-const legacyInstaller = "skills/install-new-release-from-repo/scripts/install-release.mjs";
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
   cursor: [".cursor-plugin", "agents", "commands", "rules", "README.md", ...commonFiles],
@@ -319,9 +318,6 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
   for (const target of targets) {
     const destination = destinations[target];
     for (const item of allowed[target]) copyAllowed(projectRoot, destination, item);
-    if (target === "cursor" || target === "codex") {
-      copyMapped(projectRoot, destination, "adapters/release-compat/install-release.mjs", legacyInstaller);
-    }
     if (target === "codex") {
       copyMapped(projectRoot, destination, codexAdapterSource, `skills/${codexAdapterSkill}`);
       copyMapped(projectRoot, destination, `${codexAdapterSource}/references/response-simplicity.md`, "AGENTS.md");

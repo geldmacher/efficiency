@@ -1,16 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { parse as parseJsonc } from "jsonc-parser";
-import { buildPluginTargets } from "../scripts/build-plugin-targets.mjs";
-import { openCodeReleaseInstallerSkill } from "../scripts/plugin-components.mjs";
-import { parseOpenCodeJsonc } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+import { parseOpenCodeJsonc } from "../scripts/lib/opencode-config.mjs";
 
 function expectSameDocument(text) {
   const errors = [];
@@ -66,39 +57,4 @@ test("local JSONC reader matches jsonc-parser on strings, escapes, trailing comm
     assert.ok(errors.length > 0, label);
     assert.throws(() => parseOpenCodeJsonc(text, label), new RegExp(`invalid OpenCode JSONC: ${label}`));
   }
-});
-
-test("a built package parses OpenCode JSONC without a vendored parser", () => {
-  const output = mkdtempSync(join(tmpdir(), "efficiency-jsonc-package-"));
-  try {
-    const built = buildPluginTargets(output);
-    const scripts = join(built.opencode.path, "skills", openCodeReleaseInstallerSkill, "scripts");
-    assert.equal(existsSync(join(scripts, "node_modules")), false);
-    const script = join(scripts, "opencode-config.mjs");
-    const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
-      import { parseOpenCodeJsonc } from ${JSON.stringify(pathToFileURL(script).href)};
-      const value = parseOpenCodeJsonc('{"skills":["a,]",],"nested":{"values":[1,],}}');
-      if (value.skills[0] !== "a,]" || value.nested.values[0] !== 1) process.exit(2);
-    `], { encoding: "utf8" });
-    assert.equal(result.status, 0, result.stderr || result.stdout);
-  } finally {
-    rmSync(output, { recursive: true, force: true });
-  }
-});
-
-test("the release installer prints help from a skill copy with no installed packages", (t) => {
-  const copy = mkdtempSync(join(tmpdir(), "efficiency-installer-help-"));
-  t.after(() => rmSync(copy, { recursive: true, force: true }));
-  const skill = join(copy, "efficiency-install-release");
-  cpSync(join(root, "skills", "efficiency-install-release"), skill, { recursive: true });
-  assert.equal(existsSync(join(skill, "scripts", "node_modules")), false);
-  const env = { ...process.env };
-  delete env.NODE_PATH;
-  const result = spawnSync(process.execPath, [join(skill, "scripts", "install-release.mjs"), "--help"], {
-    cwd: copy,
-    encoding: "utf8",
-    env,
-  });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /No Git or npm install required/);
 });

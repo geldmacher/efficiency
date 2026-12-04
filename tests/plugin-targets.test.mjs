@@ -21,8 +21,6 @@ import { defaultRoot } from "../scripts/validate-plugin.mjs";
 import { portableSkills } from "./helpers/plugin-surface.mjs";
 import {
   openCodePortableSkills,
-  openCodeReleaseInstallerSkill,
-  releaseInstallerSkill,
   userOnlySkills,
 } from "../scripts/plugin-components.mjs";
 
@@ -42,8 +40,8 @@ test("packages contain only user documentation, required artwork and target sche
       ]);
       assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
       assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
-      const installer = target === "opencode" ? openCodeReleaseInstallerSkill : releaseInstallerSkill;
-      assert.ok(Object.hasOwn(snapshot, `skills/${installer}/scripts/codex-install.mjs`));
+      assert.equal(Object.keys(snapshot).some((path) => /(?:^|\/)(efficiency-install-release|install-new-release-from-repo)(?:[.\/]|$)/.test(path)), false);
+      assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
     }
   } finally { rmSync(temporary, { recursive: true, force: true }); }
@@ -124,15 +122,10 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       assert.equal(flagged(openCodeSnapshot), userOnlySkills.includes(name), name);
       assert.deepEqual(withoutInvocationFlag(openCodeSnapshot), portableSnapshot, `${name} differs in OpenCode`);
     }
-    for (const host of ["cursor", "codex"]) {
-      const legacy = join(first[host].path, "skills", "install-new-release-from-repo");
-      assert.equal(existsSync(join(legacy, "SKILL.md")), false);
-      assert.equal(existsSync(join(legacy, "scripts", "install-release.mjs")), true);
-    }
+
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
     assert.deepEqual(readdirSync(join(first.cursor.path, "commands")).sort(), [
       "context-optimization.md",
-      "efficiency-install-release.md",
       "efficiency.md",
       "rtk-filter-design.md",
       "rtk-setup.md",

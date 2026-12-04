@@ -15,13 +15,11 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { parseDocument } from "yaml";
 
-import { OPENCODE_COMPATIBILITY, openCodeCommand } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
+import { OPENCODE_COMPATIBILITY, openCodeCommand } from "./lib/opencode-config.mjs";
 import {
   portableSkills,
   openCodePortableSkills,
   codexAdapterSkill,
-  openCodeReleaseInstallerSkill,
-  releaseInstallerSkill,
   userOnlySkills,
 } from "./plugin-components.mjs";
 
@@ -668,10 +666,9 @@ export function validateOpenCodePackage(root) {
       }
       const document = parseDocument(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "");
       const metadata = document.toJS();
-      const sourceName = name === openCodeReleaseInstallerSkill ? releaseInstallerSkill : name;
       const flagged = metadata?.["disable-model-invocation"] === true;
-      if (flagged !== userOnlySkills.includes(sourceName)) {
-        failures.push(`${name}: OpenCode explicit-only flag does not match ${sourceName}`);
+      if (flagged !== userOnlySkills.includes(name)) {
+        failures.push(`${name}: OpenCode explicit-only flag does not match ${name}`);
       }
       if (metadata && "disable-model-invocation" in metadata && typeof metadata["disable-model-invocation"] !== "boolean") {
         failures.push(`${name}: disable-model-invocation must be boolean`);

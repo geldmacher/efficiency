@@ -27,7 +27,7 @@ In **Grok Build**, type `/` followed by the skill name. In **Codex**, use `$geld
 
 Natural-language requests such as “Review this refactor for complexity” or “Find duplicated instructions in AGENTS.md” can also select the matching skill. Selection depends on your app and the task. Name the skill explicitly when you want to make your choice clear.
 
-On Grok Build and OpenCode, `efficiency-install-release` and `rtk-update` load only when you invoke them by name. Codex still selects them from the request, because Codex does not read `disable-model-invocation`.
+On Grok Build and OpenCode, `rtk-update` loads only when you invoke them by name. Codex still selects it from the request, because Codex does not read `disable-model-invocation`.
 
 ## Review or simplify code
 
@@ -264,7 +264,7 @@ The update skill stops when RTK is absent and points to `rtk-setup` for first in
 
 Both skills use the same lifecycle helper and integration references. The update procedure previews the identified package-manager command, preserves pins and newer/development installations, and gives instructions for unknown/manual binaries. In this plugin's development checkout, an authorized update also reconciles affected source instructions, even when RTK is already current; read-only and preview requests only report findings. Installed plugin bundles are updated through plugin releases.
 
-After a successful Efficiency plugin update, `efficiency-install-release` also checks RTK. It offers first installation through `rtk-setup` or a needed update through `rtk-update` separately. Only your acceptance starts RTK changes; a decline or RTK failure leaves the successful plugin update intact. Checks run on these relevant invocations, without a background watcher.
+Use `rtk-setup` or `rtk-update` separately to inspect and manage RTK. Marketplace updates do not change RTK.
 
 If you request configuration, the skill previews the affected settings before applying the authorized change. Generated `RTK.md` content belongs to `rtk init` and can change between versions. From RTK 1.2.0, full awareness for a host without a hook prefixes external programs and leaves shell builtins and shadowed `env` unprefixed. From RTK 1.3.0, `@RTK.md` in `AGENTS.md` counts only as a whole line, after a leading BOM and surrounding spaces. A mention inside a sentence is not that reference, and init leaves the sentence. `CLAUDE.md` still treats `@RTK.md` as a substring, including a list item. Setup examples and verification instructions in older versions apply to setup or troubleshooting. Before replacing a file with custom additions, account for needed tracking, environment, and sandbox settings in user-owned configuration or instructions; do not silently lose them or hand-edit the generated file as a durable fix.
 
@@ -301,7 +301,7 @@ A large `rtk gain` percentage alone does not establish lower total cost. That cl
 
 ## Behavior and boundaries
 
-Most skills can be selected explicitly or when relevant to a request. On Grok Build and OpenCode, name `efficiency-install-release` or `rtk-update` to load them. Only Grok Build's short rule for responses and code changes is always applied; Codex needs the optional global setup for equivalent persistent guidance. That rule routes ordinary debugging, verification, repeated-work, and design decisions to the matching Efficiency reference; the `efficiency` skill itself is a short router for explicit reviews, assessments, and change texts. Specialized instructions load for the task that needs them.
+Most skills can be selected explicitly or when relevant to a request. On Grok Build and OpenCode, name `rtk-update` to load it. Only Grok Build's short rule for responses and code changes is always applied; Codex needs the optional global setup for equivalent persistent guidance. That rule routes ordinary debugging, verification, repeated-work, and design decisions to the matching Efficiency reference; the `efficiency` skill itself is a short router for explicit reviews, assessments, and change texts. Specialized instructions load for the task that needs them.
 
 Reviews give recommendations and do not edit files. Implementation stays within the change you requested. Existing project checks and app approvals still apply, and concise answers must retain material evidence, uncertainty, risks, blockers, and validation status. Efficiency adds no custom MCP server, telemetry, or background automation.
 
@@ -342,10 +342,10 @@ A short task-focus principle applies through the Grok Build rule and configured 
 | OpenCode 2.1.2 (`@opencode/cli`) | The same six skills, each callable as `@name` or `/name`. No global instruction file and no OpenCode 1.x support. |
 | Grok Build Terminal UI (`grok`) | Not a release host. It loads `.grok/plugins/` and `~/.grok/plugins/`. This package does not install there. |
 | Other Agent Plugins v1 clients | Six portable skills; app-specific integration must be verified for that client. The release installer supports Grok Build (`cursor`), Codex, and OpenCode 2.1.2. |
-| Release installer and development tools | Node.js 22 or newer. See [installation requirements](installation.md#before-you-start). |
+| Development tools | Node.js 22 or newer. See [installation requirements](installation.md#before-you-start). |
 | Optional RTK integration | Grok Build desktop still uses RTK's Cursor hook command `rtk hook cursor`. Codex hooks or instructions depend on the installed RTK version. OpenCode uses RTK's separate global plugin (`rtk init -g --opencode`, which also sets up the accompanying agent). Verify the installed RTK version and active host runtime after updates; processor checks alone do not certify live compatibility. Linux deb, rpm, and aarch64 packages from RTK 1.2.0 are static musl builds. From RTK 1.2.1 the OpenCode plugin resolves the `rtk` the spawned shell will run: OpenCode's `PATH` before `RTK_BIN`, then standard install directories, and it appends that directory to the shell `PATH`. |
 
-The six shared skills are `efficiency`, `context-optimization`, `rtk-setup`, `rtk-update`, `rtk-filter-design`, and `efficiency-install-release`. Broad version compatibility is not certified; release records state the versions actually tested.
+The five shared skills are `efficiency`, `context-optimization`, `rtk-setup`, `rtk-update`, and `rtk-filter-design`. Broad version compatibility is not certified; release records state the versions actually tested.
 
 ## Troubleshooting
 

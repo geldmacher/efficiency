@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { applyOpenCodeChanges, openCodeCommand, openCodePaths, planOpenCodeChanges, rollbackOpenCodeChanges, uninstallOpenCodeDeployment } from "../skills/efficiency-install-release/scripts/opencode-config.mjs";
+import { applyOpenCodeChanges, openCodeCommand, openCodePaths, planOpenCodeChanges, rollbackOpenCodeChanges, uninstallOpenCodeDeployment } from "../scripts/lib/opencode-config.mjs";
 
 function assertNoInstallBackups(root) {
   const hits = [];
