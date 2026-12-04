@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 4.3.0
+
+### Added
+
+- Add a Grok Build marketplace manifest so Efficiency can be installed into a Grok Build account through Customize → Add → From GitHub Repository.
+
 ## 4.2.1
 
 ### Changed
