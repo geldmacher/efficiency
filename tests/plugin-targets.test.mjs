@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
+import { parse } from "yaml";
 import { buildPluginTargets, validateBuiltTarget } from "../scripts/build-plugin-targets.mjs";
 import { checkLinks } from "../scripts/check-links.mjs";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
@@ -110,7 +111,8 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
 
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
       const cursorSnapshot = directorySnapshot(join(first.cursor.path, "skills", name));
-      const codexSnapshot = directorySnapshot(join(first.codex.path, "skills", name));
+      const { "agents/openai.yaml": codexMetadata, ...codexSnapshot } = directorySnapshot(join(first.codex.path, "skills", name));
+      assert.ok(codexMetadata, `${name} Codex display metadata is missing`);
       const flagged = (snapshot) => /^disable-model-invocation:\s*true$/m.test(String(snapshot["SKILL.md"]));
       assert.equal(flagged(portableSnapshot), false, `${name} Agent Plugins bundle must stay within the Agent Skills field set`);
       assert.equal(flagged(codexSnapshot), false, `${name} Codex bundle must not rely on a field Codex ignores`);
@@ -124,13 +126,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     }
 
     assert.equal(existsSync(join(first.opencode.path, "skills", "install-new-release-from-repo")), false);
-    assert.deepEqual(readdirSync(join(first.cursor.path, "commands")).sort(), [
-      "context-optimization.md",
-      "efficiency.md",
-      "rtk-filter-design.md",
-      "rtk-setup.md",
-      "rtk-update.md",
-    ]);
+    assert.equal(existsSync(join(first.cursor.path, "commands")), false);
     assert.deepEqual(
       readdirSync(join(first.opencode.path, "commands")).sort(),
       openCodePortableSkills.map((name) => `${name}.md`).sort(),
@@ -303,16 +299,28 @@ test("built-target validation rejects host leaks and missing portable components
   }
 });
 
-test("built Cursor validation fails closed on command-to-skill name drift", () => {
-  const output = mkdtempSync(join(tmpdir(), "efficiency-target-command-parity-"));
+test("Codex labels public skills and Cursor rejects duplicate command aliases", () => {
+  const output = mkdtempSync(join(tmpdir(), "efficiency-target-skill-selection-"));
   try {
     const built = buildPluginTargets(output);
-    const commandPath = join(built.cursor.path, "commands", "rtk-setup.md");
-    writeFileSync(commandPath, readFileSync(commandPath, "utf8").replace("name: rtk-setup", "name: rtk-setup-drift"));
-    assert.throws(
-      () => validateBuiltTarget(built.cursor.path, "cursor", built.version),
-      /Cursor command names must exactly match portable skill names/,
-    );
+    const expected = {
+      "context-optimization": "Context Optimization",
+      "efficiency": "Efficiency",
+      "rtk-filter-design": "RTK Filter Design",
+      "rtk-setup": "RTK Setup",
+      "rtk-update": "RTK Update",
+      "response-simplicity-setup": "Response Simplicity Setup",
+    };
+    for (const [name, label] of Object.entries(expected)) {
+      const metadata = `skills/${name}/agents/openai.yaml`;
+      assert.deepEqual(parse(readFileSync(join(built.codex.path, metadata), "utf8")), { interface: { display_name: label } });
+      assert.equal(existsSync(join(built.cursor.path, metadata)), false);
+      assert.equal(existsSync(join(built.opencode.path, metadata)), false);
+    }
+    const commands = join(built.cursor.path, "commands");
+    mkdirSync(commands);
+    writeFileSync(join(commands, "efficiency.md"), "---\nname: efficiency\ndescription: Duplicate entry.\n---\n");
+    assert.throws(() => validateBuiltTarget(built.cursor.path, "cursor", built.version), /without command aliases/);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

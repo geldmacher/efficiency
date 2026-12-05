@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.0.1
+
+### Fixed
+
+- Show short Efficiency skill names in Codex and list each skill once in the Grok Build slash menu.
+
 ## 6.0.0
 
 ### Changed

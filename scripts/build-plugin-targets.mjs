@@ -41,7 +41,7 @@ const commonFiles = [
 ];
 const allowed = {
   "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
-  cursor: [".cursor-plugin", "agents", "commands", "rules", "README.md", ...commonFiles],
+  cursor: [".cursor-plugin", "agents", "rules", "README.md", ...commonFiles],
   codex: [".codex-plugin", "README.md", ...commonFiles],
   opencode: commonFiles,
 };
@@ -320,6 +320,10 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
     for (const item of allowed[target]) copyAllowed(projectRoot, destination, item);
     if (target === "codex") {
       copyMapped(projectRoot, destination, codexAdapterSource, `skills/${codexAdapterSkill}`);
+      for (const name of [...portableSkills, codexAdapterSkill]) {
+        const metadata = `skills/${name}/agents/openai.yaml`;
+        copyMapped(projectRoot, destination, `targets/codex/${metadata}`, metadata);
+      }
       copyMapped(projectRoot, destination, `${codexAdapterSource}/references/response-simplicity.md`, "AGENTS.md");
     }
     if (target === "opencode") {
