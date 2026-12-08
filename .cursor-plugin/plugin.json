@@ -2,7 +2,7 @@
   "name": "geldmacher-efficiency",
   "displayName": "Efficiency",
   "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Grok Build (formerly Cursor) and Codex.",
-  "version": "6.0.1",
+  "version": "6.1.0",
   "author": {
     "name": "Dennis Geldmacher",
     "email": "geldmacher.dennis@outlook.de"
@@ -38,6 +38,7 @@
   "skills": [
     "./skills/context-optimization/SKILL.md",
     "./skills/efficiency/SKILL.md",
+    "./skills/efficiency-install-release/SKILL.md",
     "./skills/rtk-filter-design/SKILL.md",
     "./skills/rtk-setup/SKILL.md",
     "./skills/rtk-update/SKILL.md"

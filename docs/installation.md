@@ -8,6 +8,37 @@ Install and update Efficiency from the [Geldmacher Marketplace](https://github.c
 
 Use the package key `cursor` for Grok Build (formerly Cursor) desktop, `codex` for Codex, and `opencode` for OpenCode 2.1.2.
 
+
+## Install or update with the release skill
+
+Choose `efficiency-install-release` in your host and ask it to install, update, or preview the stable Efficiency release. The skill uses this plugin's verified GitHub release ZIP for one host. It works from an installed package or its source checkout, and it can run without a Marketplace installation.
+
+From the source checkout, use Node.js 22 or later and run these steps with the intended host (`cursor`, `codex`, or `opencode`). Set `release_dir` to a new directory before downloading. Preview and apply use the same verified files.
+
+```sh
+npm run install:release -- --host cursor --download-dir "$release_dir"
+npm run install:release -- --host cursor --release-dir "$release_dir" --dry-run
+# After checking Customize, set archive_sha256 to the hash shown by the preview.
+npm run install:release -- --host cursor --release-dir "$release_dir" --archive-sha256 "$archive_sha256" --confirm-local-source
+```
+
+Use `--confirm-local-source` only for Grok Build. Check Customize and disable an active Marketplace copy before applying. For Codex and OpenCode, use the same archive hash and omit that flag. If the files change, preview them again.
+
+For rollback, download the verified assets for the chosen older release as described below, preview that directory, and use `--replace-existing` only after approving the replacement. If switching installation sources, disable the old copy before activating the new one. Check the version and source in a fresh session.
+
+
+## Update from Efficiency 3.6.0 through 3.10.0
+
+Efficiency 3.6.0–3.10.0 only reads schema 1. Run the [one-time upgrade script](../skills/efficiency-install-release/scripts/upgrade-from-schema1.mjs) from a trusted current Efficiency source checkout or stable source tag with its companion modules. It verifies and installs the release with those local modules. It does not execute the installer bundled in the downloaded ZIP. Set `release_dir` to a new directory.
+
+```sh
+node skills/efficiency-install-release/scripts/upgrade-from-schema1.mjs --host cursor --download-dir "$release_dir"
+# Use the preview archive_sha256 and check Customize before confirming the local source.
+node skills/efficiency-install-release/scripts/upgrade-from-schema1.mjs --host cursor --release-dir "$release_dir" --apply --archive-sha256 "$archive_sha256" --confirm-local-source
+```
+
+The first command previews the update. If it reports that replacement requires approval, approve the named installation before adding `--replace-existing` to the second command. For Codex, choose `--host codex` and omit `--confirm-local-source`. Later updates use the regular Efficiency release skill.
+
 ## Manual installation
 
 1. Select the [latest stable release](https://github.com/geldmacher/efficiency/releases/latest) and retain that tag throughout. Download `geldmacher-efficiency-<host>-<tag>.zip`, `SHA256SUMS`, and `provenance.json` from that release.
@@ -31,7 +62,7 @@ Each Efficiency GitHub Release contains separate packages for Grok Build (`curso
 On macOS or Linux, replace the example version and host when necessary, then verify exactly the two downloaded files that are covered by `SHA256SUMS`:
 
 ```sh
-archive="geldmacher-efficiency-cursor-v6.0.1.zip"
+archive="geldmacher-efficiency-cursor-v6.1.0.zip"
 
 verify_release_file() {
   file="$1"
@@ -53,7 +84,7 @@ verify_release_file "provenance.json" || exit 1
 On Windows PowerShell, the equivalent check selects the exact two entries before comparing their hashes:
 
 ```powershell
-$archive = "geldmacher-efficiency-cursor-v6.0.1.zip"
+$archive = "geldmacher-efficiency-cursor-v6.1.0.zip"
 $files = @($archive, "provenance.json")
 $checksumLines = Get-Content -LiteralPath .\SHA256SUMS
 

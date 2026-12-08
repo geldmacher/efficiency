@@ -41,7 +41,10 @@ test("packages contain only user documentation, required artwork and target sche
       ]);
       assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
       assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
-      assert.equal(Object.keys(snapshot).some((path) => /(?:^|\/)(efficiency-install-release|install-new-release-from-repo)(?:[.\/]|$)/.test(path)), false);
+      assert.equal(Object.hasOwn(snapshot, "skills/efficiency-install-release/SKILL.md"), true);
+      assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
+      assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/scripts/install-release.mjs"),
+        target === "cursor" || target === "codex");
       assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
     }

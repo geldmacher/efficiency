@@ -1,0 +1,4 @@
+interface:
+  display_name: "Install Efficiency Release"
+policy:
+  allow_implicit_invocation: false

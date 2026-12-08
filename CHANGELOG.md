@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.1.0
+
+- Bind GitHub release installs to the previewed archive and require a Grok Build source check before applying. Preview rejects unsupported provenance without running the downloaded installer.
+- Restore the verified GitHub release install, update, and rollback skill alongside the preferred Geldmacher Marketplace.
+- Restore the one-time upgrade for Efficiency 3.6.0–3.10.0 and the installer path used by earlier releases.
+
 ## 6.0.1
 
 ### Fixed

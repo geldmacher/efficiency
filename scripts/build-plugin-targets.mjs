@@ -318,6 +318,10 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
   for (const target of targets) {
     const destination = destinations[target];
     for (const item of allowed[target]) copyAllowed(projectRoot, destination, item);
+    if (target === "cursor" || target === "codex") {
+      copyMapped(projectRoot, destination, "adapters/release-compat/install-release.mjs",
+        "skills/install-new-release-from-repo/scripts/install-release.mjs");
+    }
     if (target === "codex") {
       copyMapped(projectRoot, destination, codexAdapterSource, `skills/${codexAdapterSkill}`);
       for (const name of [...portableSkills, codexAdapterSkill]) {

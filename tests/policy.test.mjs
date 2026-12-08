@@ -26,8 +26,8 @@ test("public surface retains portable skills and the Codex adapter", () => {
   assert.deepEqual(readdirSync(join(defaultRoot, "adapters/codex/skills")), ["response-simplicity-setup"]);
 });
 
-test("only RTK update opts out of model invocation, without file scoping", () => {
-  assert.deepEqual([...userOnlySkills], ["rtk-update"]);
+test("release installation and RTK update opt out of implicit model invocation", () => {
+  assert.deepEqual([...userOnlySkills], ["efficiency-install-release", "rtk-update"]);
   const directories = [
     ...portableSkills.map((name) => `skills/${name}`),
     "adapters/codex/skills/response-simplicity-setup",

@@ -1,6 +1,6 @@
 {
   "name": "geldmacher-efficiency-plugin-development",
-  "version": "6.0.1",
+  "version": "6.1.0",
   "private": true,
   "description": "Development validation for the Geldmacher Efficiency Agent Plugins, Grok Build desktop (cursor host), Codex, and OpenCode targets.",
   "engines": {
@@ -17,7 +17,8 @@
     "validate": "node scripts/validate-plugin.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test": "node --test",
-    "release-check": "npm run check:targets && npm run validate && npm run check:links && npm test"
+    "release-check": "npm run check:targets && npm run validate && npm run check:links && npm test",
+    "install:release": "node skills/efficiency-install-release/scripts/install-release.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

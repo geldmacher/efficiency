@@ -1,6 +1,6 @@
 {
   "name": "geldmacher-efficiency",
-  "version": "6.0.1",
+  "version": "6.1.0",
   "description": "Helps coding agents choose simpler solutions, keep context lean, and communicate clearly. For Grok Build (formerly Cursor) and Codex.",
   "author": {
     "name": "Dennis Geldmacher",
