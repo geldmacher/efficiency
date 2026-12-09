@@ -77,7 +77,7 @@ The [usage guide](docs/usage.md) has copyable requests for both apps, expected r
 
 ## Install and update
 
-Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-efficiency` and follow the steps for your host. For a manual installation or rollback, follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Development checkouts use the separate developer deployment workflow.
+Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-efficiency` and follow the steps for your host. For a manual installation or rollback, follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically; see [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Development checkouts use the separate developer deployment workflow.
 
 ## Learn more
 
