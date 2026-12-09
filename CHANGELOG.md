@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Release readiness no longer calls `gh api user`. It requires `gh api repos/<owner>/<repo>` to succeed, accepts push, maintain, or admin on that payload, and otherwise confirms contents write with a dry-run receive-pack probe that creates no ref. GitHub App installation tokens report every repository permission flag false even when they can publish.
+
 ## 6.1.1
 
 - Upgrading from older installs (Grok Build, Codex, OpenCode). The Marketplace is the default source. Older local copies and release installs are not removed automatically.
