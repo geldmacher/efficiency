@@ -5,9 +5,9 @@ All notable changes to this project are documented in this file.
 ## Unreleased
 
 - Upgrading from older installs (Grok Build, Codex, OpenCode). The Marketplace is the default source. Older local copies and release installs are not removed automatically.
-- Grok Build: Check Customize and keep only the Marketplace copy active. Remove any copy under `~/.cursor/plugins/local/geldmacher-*`. If only `.geldmacher-efficiency.release` is left there, delete that folder before you use the release installer, because otherwise the installer stops with "interrupted state".
-- Codex: Run `codex plugin list`. If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-*` folders.
-- OpenCode: Run `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-efficiency'`, then `opencode plugin list`. In `opencode.json`, `skills` should not list any `~/.config/opencode/geldmacher-*/skills` paths. Remove the old `commands/install-new-release-from-repo.md`.
+- Grok Build: Check Customize and keep only the Marketplace copy active. Remove any copy under `~/.cursor/plugins/local/geldmacher-efficiency`. If only `.geldmacher-efficiency.release` is left there, delete that folder before you use the release installer, because otherwise the installer stops with "interrupted state".
+- Codex: Run `codex plugin list`. If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-efficiency` folder.
+- OpenCode: Run `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-efficiency'`, then `opencode plugin list`. In `opencode.json`, `skills` should not list any `~/.config/opencode/geldmacher-efficiency/skills` path. Remove the old `commands/install-new-release-from-repo.md`.
 - Then start a fresh session and check source and version.
 
 ## 6.1.0
