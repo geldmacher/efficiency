@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.1.1
+
 - Upgrading from older installs (Grok Build, Codex, OpenCode). The Marketplace is the default source. Older local copies and release installs are not removed automatically.
 - Grok Build: Check Customize and keep only the Marketplace copy active. Remove any copy under `~/.cursor/plugins/local/geldmacher-efficiency`. If only `.geldmacher-efficiency.release` is left there, delete that folder before you use the release installer, because otherwise the installer stops with "interrupted state".
 - Codex: Run `codex plugin list`. If the same plugin also shows up as a personal entry, remove that entry. Optionally delete the old `~/.codex/plugins/geldmacher-efficiency` folder.
