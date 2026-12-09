@@ -22,6 +22,7 @@ import { buildPluginTargets } from "../scripts/build-plugin-targets.mjs";
 import {
   PLUGIN_NAME,
   canonicalJson,
+  assertGitHubReady,
   completeRelease,
   createReleaseCut,
   defaultRunner,
@@ -276,6 +277,7 @@ function completeReleaseRunner(item, {
       return { status: 0, stdout: remoteTag ? `${remoteTag}\t${tag}\n` : "", stderr: "" };
     }
     if (command === "git" && args[0] === "push") {
+      if (args.includes("--dry-run")) return { status: 0, stdout: "", stderr: "" };
       if (pushFails) return { status: 1, stdout: "", stderr: "atomic push rejected" };
       remoteMain = git(item.repository, "rev-parse", "HEAD");
       remoteTag = git(item.repository, "rev-parse", `refs/tags/v${version}^{commit}`);
@@ -287,7 +289,7 @@ function completeReleaseRunner(item, {
       ? { status: 0, stdout: "authenticated\n", stderr: "" }
       : { status: 1, stdout: "", stderr: "authentication failed" };
     if (args[0] === "api") return apiReachable
-      ? { status: 0, stdout: "", stderr: "" }
+      ? { status: 0, stdout: `${JSON.stringify({ permissions: { admin: false, maintain: false, push: true, triage: false, pull: true } })}\n`, stderr: "" }
       : { status: 1, stdout: "", stderr: "error connecting to api.github.com" };
     if (args[0] === "release" && args[1] === "view") return releaseView
       ? { status: 0, stdout: JSON.stringify(releaseView), stderr: "" }
@@ -1268,4 +1270,83 @@ test("post-create read-back mismatch fails without deleting or overwriting the r
   } finally {
     rmSync(item.fixtureRoot, { recursive: true, force: true });
   }
+});
+
+function readinessRunner({
+  origin = "https://github.com/geldmacher/efficiency",
+  authenticated = true,
+  apiStatus = 0,
+  apiStdout = JSON.stringify({ permissions: { admin: false, maintain: false, push: true, triage: false, pull: true } }),
+  apiStderr = "",
+  probeStatus = 0,
+  probeStderr = "",
+} = {}) {
+  const calls = [];
+  const runner = (command, args, options = {}) => {
+    calls.push([command, [...args], options]);
+    if (command === "git" && args[0] === "remote" && args[1] === "get-url") {
+      return { status: 0, stdout: `${origin}\n`, stderr: "" };
+    }
+    if (command === "git" && args[0] === "push") {
+      return { status: probeStatus, stdout: "", stderr: probeStderr };
+    }
+    if (command === "gh" && args[0] === "auth") {
+      return authenticated
+        ? { status: 0, stdout: "logged in\n", stderr: "" }
+        : { status: 1, stdout: "", stderr: "authentication failed" };
+    }
+    if (command === "gh" && args[0] === "api") {
+      return { status: apiStatus, stdout: apiStdout, stderr: apiStderr };
+    }
+    throw new Error(`unexpected readiness command: ${command} ${args.join(" ")}`);
+  };
+  return { calls, runner };
+}
+
+test("release readiness accepts a PAT with push and does not probe receive-pack", () => {
+  const { calls, runner } = readinessRunner();
+  assertGitHubReady("/tmp/readiness", runner);
+  assert.equal(calls.some(([command, args]) => command === "gh" && args[0] === "api" && args[1] === "repos/geldmacher/efficiency"), true);
+  assert.equal(calls.some(([command, args]) => command === "git" && args[0] === "push"), false);
+  assert.equal(calls.some(([, args]) => args.includes("user") || args.includes("--silent")), false);
+});
+
+test("release readiness confirms an App token with all permission flags false by a dry-run receive-pack probe", () => {
+  const { calls, runner } = readinessRunner({
+    apiStdout: JSON.stringify({ permissions: { admin: false, maintain: false, push: false, triage: false, pull: false } }),
+  });
+  assertGitHubReady("/tmp/readiness", runner);
+  const probe = calls.find(([command, args]) => command === "git" && args[0] === "push");
+  assert.ok(probe);
+  assert.deepEqual(probe[1], [
+    "push", "--dry-run", "--porcelain", "origin", "HEAD:refs/heads/dg-release-readiness-probe",
+  ]);
+  assert.equal(probe[2].env.GIT_TERMINAL_PROMPT, "0");
+});
+
+test("release readiness rejects credentials that cannot receive-pack and does not reveal them", () => {
+  const secret = `${"x-access-token:"}${"supersecretvalue"}`;
+  const { calls, runner } = readinessRunner({
+    origin: `https://${secret}@github.com/geldmacher/efficiency`,
+    apiStdout: JSON.stringify({ permissions: { admin: false, maintain: false, push: false, triage: false, pull: false } }),
+    probeStatus: 1,
+    probeStderr: `remote: Permission to geldmacher/efficiency.git denied.\nfatal: unable to access 'https://${secret}@github.com/geldmacher/efficiency/': The requested URL returned error: 403\n`,
+  });
+  assert.throws(
+    () => assertGitHubReady("/tmp/readiness", runner),
+    (error) => {
+      assert.equal(error.message, "GitHub credentials lack write access to geldmacher/efficiency; releases need contents:write");
+      assert.equal(error.message.includes("supersecretvalue"), false);
+      assert.equal(error.message.includes("x-access-token"), false);
+      assert.equal(error.message.includes("https://"), false);
+      return true;
+    },
+  );
+  assert.equal(calls.some(([, args]) => args.includes("--dry-run")), true);
+});
+
+test("release readiness aborts before the receive-pack probe when GitHub authentication fails", () => {
+  const { calls, runner } = readinessRunner({ authenticated: false, apiStatus: 1, apiStdout: "", apiStderr: "bad credentials" });
+  assert.throws(() => assertGitHubReady("/tmp/readiness", runner), /GitHub authentication failed/);
+  assert.equal(calls.some(([command, args]) => command === "git" && args[0] === "push"), false);
 });
