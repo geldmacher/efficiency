@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.1.2
+
+- Document the automatic marketplace catalog synchronization boundary in the release skill and release checklist, and add a workflow contract test covering `.github/workflows/notify-marketplace.yml`.
 - Release readiness no longer calls `gh api user`. It requires `gh api repos/<owner>/<repo>` to succeed, accepts push, maintain, or admin on that payload, and otherwise confirms contents write with a dry-run receive-pack probe that creates no ref. GitHub App installation tokens report every repository permission flag false even when they can publish.
 
 ## 6.1.1
