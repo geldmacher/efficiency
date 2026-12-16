@@ -12,6 +12,14 @@ const read = (path) => readFileSync(join(defaultRoot, path), "utf8");
 const entries = (path, extension) => readdirSync(join(defaultRoot, path)).filter((name) => name.endsWith(extension)).sort();
 const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim();
 
+// Keep each condition with its action. Keyword matches alone can miss "skip" or "no risk".
+function assertInstructions(text, ...instructions) {
+  const sentences = text.split(/\r?\n|(?<=\.) +/);
+  for (const instruction of instructions) {
+    assert.ok(sentences.includes(instruction), `Missing or changed instruction: ${instruction}`);
+  }
+}
+
 test("public surface retains portable skills and the Codex adapter", () => {
   const skills = readdirSync(join(defaultRoot, "skills")).filter((name) => existsSync(join(defaultRoot, "skills", name, "SKILL.md"))).sort();
   assert.deepEqual(skills, portableSkills);
@@ -65,7 +73,6 @@ test("communication and specialized references remain reachable through their en
   assert.match(read("skills/rtk-filter-design/SKILL.md"), /references\/filter-format\.md/);
   // Critical selection boundaries; these are instruction checks, not observations of model behavior.
   assert.match(efficiency, /Only for commit messages.*change communication/is);
-  assert.match(efficiency, /full bounded challenge only.*explicitly requests.*material complexity risk/is);
   assert.match(read("skills/context-optimization/SKILL.md"), /Do not load that reference for ordinary human-facing documentation/i);
 });
 
@@ -97,28 +104,145 @@ test("advisory branches do not independently authorize execution", () => {
   }
 });
 
+test("answer-only designs require the packaged check without expanding the user's scope", () => {
+  const guidance = body(read("rules/response-simplicity.mdc"));
+  assertInstructions(guidance,
+    "Follow the requested output format before applying any presentation defaults.",
+    "For code or examples only, return exactly the requested items with no introduction, explanation or closing offer.",
+    "Use the language of the current request unless the user specifies another language.",
+    "Before proposing or implementing a new abstraction, layer or configuration, read the quick ladder even for a small, answer-only request.",
+    "For a self-contained example, use the supplied facts and skip workspace searches.",
+    "Read the matching files directly without invoking the `efficiency` skill for ordinary work.",
+    "Use the host's read-only file tool before choosing the solution unless the text is already loaded.",
+    "Resolve paths from the active `geldmacher-efficiency` package root, one directory above `rules/` in Grok Build or beside the plugin's root `AGENTS.md` in Codex.",
+    "If only the installed `skills/efficiency/SKILL.md` path is visible, open the files in its adjacent `references/` directory.",
+    "Never guess a cache version or substitute workspace files.",
+    "If a required file cannot be read, keep the safety checks below and never claim that the reference was applied.",
+  );
+});
+
+test("the quick check reaches the full review on risk and both review entrypoints retain both steps", () => {
+  const skill = read("skills/efficiency/SKILL.md");
+  const auditor = read("skills/efficiency/references/auditor.md");
+  const quick = read("skills/efficiency/references/quick-ladder.md");
+  const full = read("skills/efficiency/references/design-and-code-simplicity.md");
+  const escalation = quick.split("\n").filter((line) => line.includes("(design-and-code-simplicity.md)"));
+  assert.equal(escalation.length, 1, "the quick check must have a single conditional route to the full challenge");
+  assertInstructions(skill,
+    "Run the full bounded challenge only when the user explicitly requests a review, simplification or simplicity challenge, " +
+    "or the ladder reveals material complexity risk.");
+  assertInstructions(escalation[0].replace(/ \(such as [^()]+\)/, ""),
+    "Only for an explicit review, simplification or simplicity challenge, or when you find material complexity risk, " +
+    "read and run the [bounded challenge](design-and-code-simplicity.md) once.",
+    "Otherwise skip it.");
+  assertInstructions(full,
+    "Only for explicit reviews, simplifications or simplicity challenges, or material complexity risk found by the ladder, " +
+    "perform exactly one bounded simplicity challenge.");
+  for (const guidance of [quick, full, skill]) {
+    assert.doesNotMatch(guidance, /always (?:apply|run|read|load|perform).*?(?:challenge|full review|design-and-code-simplicity)/i);
+  }
+  assert.match(quick, /omit or delete.*reuse.*standard library.*installed dependency.*smallest local implementation/is);
+  assert.match(quick, /\*\*KISS:\*\*.*trace depth.*hidden or mutable state/i);
+  assertInstructions(quick,
+    "- **DRY:** keep each piece of knowledge, rule, decision, and validation in one authoritative place.",
+    "Distinguish a rule's authoritative definition from its enforcement: preserve necessary checks at each trust boundary even when their logic is similar.",
+  );
+  assert.doesNotMatch(quick, /## Bounded challenge|## Scope|### Test surface/);
+  assert.match(full, /## Bounded challenge.*exactly one bounded simplicity challenge.*## Scope.*## Result/s);
+  const comparison = full.split("### Compare one alternative")[1].split("## Scope")[0];
+  assertInstructions(comparison,
+    "Compare the current design with the smallest viable alternative.",
+    "State the differences in observable behavior, risk, validation effort, locality, reader load and interface burden.",
+    "Respect explicit output restrictions, including code-only replies.",
+  );
+  for (const reference of ["quick-ladder.md", "design-and-code-simplicity.md"]) {
+    assert.ok(skill.includes(`(references/${reference})`));
+    assert.ok(auditor.includes(`(${reference})`));
+  }
+});
+
+test("conflicting writes require a safe design even when an older writer saves last", () => {
+  const guidance = body(read("rules/response-simplicity.mdc"));
+  const quick = read("skills/efficiency/references/quick-ladder.md");
+  const full = read("skills/efficiency/references/design-and-code-simplicity.md");
+  assertInstructions(guidance,
+    "When writes can conflict, follow the ladder through the full comparison before answering.",
+    "Read `skills/efficiency/references/design-and-code-simplicity.md` once for that risk, reusing any copy already loaded from this package.",
+    "Reject silent data loss on any write path, including legacy clients.",
+    "If the requirements conflict, explain the incompatibility and the smallest change needed for safety.",
+  );
+  // The host may expose only the always-applied rule. Check that paragraph on its own.
+  const fallback = guidance.split(/\r?\n\r?\n/).find((part) => part.startsWith("Apply these safeguards"));
+  assert.ok(fallback, "the rule needs conflict safeguards independent of reference access");
+  assertInstructions(fallback,
+    "Apply these safeguards for conflicting writes even if a design reference is unavailable.",
+    "Check both write orders, especially a legacy client saving last without a base version.",
+    "At the shared write boundary, make the conflict check and the resulting write one atomic operation for every client.",
+    "Preserve both competing edits and make the conflict visible to the user.",
+  );
+  assertInstructions(quick.split("1. Omit or delete")[0],
+    "Treat competing writes to shared state as material complexity risk before accepting any option.",
+    "Resolve the link beside this file in the same plugin package.",
+  );
+  const challenge = full.split("## Bounded challenge")[1].split("## Scope")[0];
+  assertInstructions(challenge,
+    "Trace every writer, including old clients, retries and offline saves.",
+    "Check both write orders, especially a legacy write after a newer versioned save.",
+    "Identify which edits survive and how the user learns of a conflict.",
+    "Enforce the conflict decision atomically at the shared write boundary.",
+    "A client flag, a version check only for upgraded writers or a documented overwrite risk cannot guarantee safety.",
+    "For a write without a known base, preserve both edits and surface the conflict, or require a change to the write contract.",
+    "If unchanged blind overwrites are mandatory, state that preventing silent loss is impossible under that constraint.",
+    "When asked for one check, choose the write order that would expose the unsafe fallback and specify the observable result.",
+  );
+});
+
 test("speculative race and security guards require buy-in without a second copy", () => {
-  const design = read("skills/efficiency/references/design-and-code-simplicity.md");
+  const design = read("skills/efficiency/references/quick-ladder.md");
   const yagniEnd = design.indexOf("**KISS:**");
   const yagni = design.slice(design.indexOf("**YAGNI:**"), yagniEnd);
   assert.ok(yagniEnd > 0, "YAGNI must stay ahead of KISS");
   assert.match(yagni, /Before adding complexity for a speculative or vanishingly unlikely race, concurrency, or security edge case, explain the concrete failure mode, its likelihood, and the complexity cost to the user and get their buy-in/);
   assert.match(yagni, /Evidence-backed security, correctness, or data-loss risks, requirements the user stated, and existing protections need no extra buy-in/);
   assert.equal([...design.matchAll(/vanishingly unlikely/g)].length, 1);
+  assert.doesNotMatch(read("skills/efficiency/references/design-and-code-simplicity.md"), /vanishingly unlikely|extra buy-in/);
   assert.doesNotMatch(read("skills/efficiency/references/auditor.md"), /vanishingly unlikely|extra buy-in/);
   assert.doesNotMatch(read("skills/efficiency/references/task-economy.md"), /vanishingly unlikely|extra buy-in/);
 });
 
-test("test-surface cues catch assertions an empty or default return would satisfy", () => {
+test("authorized test edits reach all four questions independently of design review", () => {
+  assertInstructions(read("skills/efficiency/SKILL.md"),
+    "- Before adding or changing tests, or when reviewing tests, apply the [test guidance](references/test-surface.md).",
+    "Test edits alone do not trigger the full design challenge.",
+  );
+  const surface = read("skills/efficiency/references/test-surface.md");
+  assertInstructions(surface,
+    "Apply these checks to authorized test edits and reviews of tests.",
+    "This guidance does not authorize creating, running, or deleting tests outside the approved scope.",
+    "Before adding or changing a test, answer four questions.",
+    "A missing answer means do not add that test yet:",
+  );
+  const questions = surface.split(/\r?\n/).filter((line) => /^\d+\. /.test(line));
+  assert.equal(questions.length, 4);
+  assert.match(questions[0], /observable behavior.*invariant.*contract/i);
+  assert.match(questions[1], /credible regression/i);
+  assert.match(questions[2], /existing coverage/i);
+  assert.equal(questions[3],
+    "4. Does it need a production seam (export, flag, wrapper, or injection hook) that no production caller needs? " +
+    "If it does, move the test to the real boundary instead.");
+  assert.doesNotMatch(surface, /\(design-and-code-simplicity\.md\)|\(quick-ladder\.md\)/);
   const design = read("skills/efficiency/references/design-and-code-simplicity.md");
-  const start = design.indexOf("### Test surface");
-  assert.ok(start >= 0, "Test surface section must exist");
-  const surface = design.slice(start);
+  assertInstructions(design, "When editing or reviewing tests, apply the [test guidance](test-surface.md) once per task.");
+  assert.doesNotMatch(design, /answer four questions|returns nothing or an empty or default value/);
+});
+
+test("test-surface cues catch assertions an empty or default return would satisfy", () => {
+  const surface = read("skills/efficiency/references/test-surface.md");
   const lines = surface.split("\n");
   const cue = "- tests whose assertions still hold when the implementation under test returns nothing or an empty or default value";
   assert.equal(lines.filter((line) => line === "- assertion-free coverage probes").length, 1);
   assert.equal(lines.filter((line) => line === cue).length, 1);
-  assert.equal([...design.matchAll(/returns nothing or an empty or default value/g)].length, 1);
+  assert.equal([...surface.matchAll(/returns nothing or an empty or default value/g)].length, 1);
   assert.doesNotMatch(surface, /mutation score|mutator|CRAP|Halstead/);
 });
 
@@ -300,26 +424,82 @@ test("documented RTK processor fixtures include each host's required input field
   assert.equal(codex.tool_input.timeout_ms, 1000);
 });
 
+test("shared guidance preserves communication, language and change boundaries", () => {
+  const guidance = body(read("rules/response-simplicity.mdc"));
+  assert.doesNotMatch(guidance, /write the entire reply in the user's language/i);
+  assertInstructions(guidance,
+    "Write all explanatory prose in the user's language.",
+    "Apply the language rules below to code and project files even when they appear inside a reply.",
+    "Lead with the result.",
+    "Write for readers with different levels of technical knowledge.",
+    "Use plain, familiar terms and explain necessary jargon once at first use.",
+    "Use one term per concept and make clear who does what.",
+    "Do not restate the request, repeat conclusions or narrate obvious work.",
+    "Give detail on request or when risk warrants it.",
+    "Use structure when helpful.",
+    "Do not force a fixed template.",
+    "Explain what the result means for the user's goal when that is not obvious.",
+    "Split sentences when combining ideas would be ambiguous.",
+    "Include only details that improve understanding, correctness, decisions, actions, or verification.",
+    "For useful next steps, give conditions first, name the owner and say whether each step is required or optional.",
+    "Retain evidence, uncertainty, risks, blockers, approvals and validation status.",
+    "Keep code, commands, paths, identifiers and error messages exact.",
+    "If asked, shorten and simplify only the last answer.",
+    "Keep facts and gaps.",
+    "Add no analysis or claims.",
+    "Prioritize goals and material risks.",
+    "Meet all requirements.",
+    "Run required checks.",
+    "Skip low-value polish.",
+    "Build only what is in scope now.",
+    "Reuse project code, the standard library or installed dependencies.",
+    "Preserve behavior, public interfaces and saved data formats unless the task changes them.",
+    "For authorized work, read each match once per task in this plugin's `skills/efficiency/references/`.",
+    "Apply silently unless asked for an assessment.",
+    "Use English for rules, skills, commands, `AGENTS.md` and code, including comments and names.",
+    "Keep domain terms, product copy and user-facing error messages in their original language.",
+  );
+});
+
 test("global response guidance remains opt-in and identical to the Cursor rule", () => {
   const rule = read("rules/response-simplicity.mdc");
   const canonical = read("adapters/codex/skills/response-simplicity-setup/references/response-simplicity.md");
   assert.equal(parseFrontmatter(join(defaultRoot, "rules/response-simplicity.mdc")).alwaysApply, true);
   assert.equal(body(rule), canonical.trim());
-  assert.match(body(rule), /Write rules, skills, commands, and `AGENTS\.md` in English/);
-  assert.match(body(rule), /Write code in English/);
   const setup = read("adapters/codex/skills/response-simplicity-setup/SKILL.md");
   for (const text of ["AGENTS.override.md", "AGENTS.md", "geldmacher-efficiency:response-simplicity:start", "geldmacher-efficiency:response-simplicity:end"]) assert.ok(setup.includes(text));
   // The always-applied guidance routes ordinary work to existing references that the skill also selects.
-  const routed = [...body(rule).matchAll(/`(skills\/efficiency\/references\/[a-z-]+\.md)`/g)].map((match) => match[1]);
-  assert.ok(routed.length >= 3, "rule must route to efficiency references");
-  for (const path of routed) {
-    assert.ok(existsSync(join(defaultRoot, path)), `rule routes to missing ${path}`);
-    assert.ok(read("skills/efficiency/SKILL.md").includes(path.replace("skills/efficiency/", "")), `skill must also select ${path}`);
+  const routes = [
+    ["Fix failures or performance regressions", "debugging-feedback-economy.md"],
+    ["Choose checks after a change", "verification-economy.md"],
+    ["Repeat the same manual edit across many places", "repeatable-work-economy.md"],
+    ["Before adding or changing tests", "test-surface.md"],
+    ["New abstraction, layer or configuration", "quick-ladder.md"],
+  ];
+  const routed = rule.split(/\r?\n/).filter((line) => line.startsWith("- ") && line.includes(" → "));
+  assert.deepEqual(routed.sort(), routes.map(([trigger, name]) => `- ${trigger} → \`skills/efficiency/references/${name}\``).sort());
+  const skill = read("skills/efficiency/SKILL.md");
+  for (const [, name] of routes) {
+    assert.ok(skill.includes(`references/${name}`), `skill must also select ${name}`);
   }
   assert.match(setup, /show the exact diff and wait for explicit user approval/);
   assert.match(setup, /Removal deletes only the marked block/);
   assert.match(setup, /equivalent unmarked guidance already exists, stop/i);
   assert.match(setup, /start a new Codex task/i);
+  assert.match(setup, /without its `Code changes` section/);
+  assert.match(setup, /managed body has user changes/);
+});
+
+test("only the Codex setup uses the previous guidance for matching legacy inline blocks", () => {
+  const adapter = "adapters/codex/skills/response-simplicity-setup";
+  const name = "legacy-response-simplicity.txt";
+  const legacy = read(`${adapter}/references/${name}`);
+  assert.equal(createHash("sha256").update(legacy).digest("hex"),
+    "87355d9bfde023aff325a1d84dfb245160740cc1ba40280e95a8bd6e69dd969d");
+  assert.ok(read(`${adapter}/SKILL.md`).includes(`(references/${name})`));
+  const current = read(`${adapter}/references/response-simplicity.md`);
+  assert.ok(!current.includes(name));
+  for (const text of [legacy, current]) assert.match(text, /^## Code changes$.*^## Language$/ms);
 });
 
 test("vendored schemas remain pinned to their independently recorded hashes", () => {
@@ -336,6 +516,8 @@ test("CI and local development use the same release gate", () => {
   const scripts = JSON.parse(read("package.json")).scripts;
   assert.equal(scripts.validate, "node scripts/validate-plugin.mjs");
   assert.equal(scripts["check:links"], "node scripts/check-links.mjs");
-  assert.match(scripts["release-check"], /npm run check:targets.*npm run validate.*npm run check:links.*npm test/);
+  assert.equal(scripts["check:targets"], "node scripts/build-plugin-targets.mjs --check");
+  assert.equal(scripts["measure:context"], "npm run check:targets -- --context");
+  assert.equal(scripts["release-check"], "npm run measure:context && npm run validate && npm run check:links && npm test");
   assert.match(read(".github/workflows/validate.yml"), /run: npm run release-check/);
 });

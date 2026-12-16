@@ -17,6 +17,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { checkLinks } from "./check-links.mjs";
+import { reportContext } from "./measure-context.mjs";
 import { openCodeCommand, OPENCODE_COMPATIBILITY } from "./lib/opencode-config.mjs";
 import { validateAgentPlugin, validateCodexPlugin, validateOpenCodePackage, validatePlugin } from "./validate-plugin.mjs";
 
@@ -349,10 +350,13 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
 
 const direct = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (direct) {
-  const check = process.argv.includes("--check");
+  const context = process.argv.includes("--context");
+  const check = context || process.argv.includes("--check");
   const output = check ? mkdtempSync(join(tmpdir(), "efficiency-target-check-")) : persistentOutput;
   try {
-    process.stdout.write(`${JSON.stringify(buildPluginTargets(output), null, 2)}\n`);
+    const targets = buildPluginTargets(output);
+    if (context) reportContext(targets);
+    else process.stdout.write(`${JSON.stringify(targets, null, 2)}\n`);
   } finally {
     if (check) rmSync(output, { recursive: true, force: true });
   }

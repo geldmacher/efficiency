@@ -5,14 +5,13 @@ description: Use when the user asks to review or simplify code or a design, asse
 
 # Efficiency
 
-Use this skill when the user asks to review or simplify code or a design, assess task or verification effort, or draft commit messages, pull request descriptions, release notes, or change summaries. Use `context-optimization` for recurring agent instructions and `rtk-setup` or `rtk-filter-design` for RTK work, only when that work is part of the request. Handle simple factual answers, translations, and one-off shorter restatements directly. The always-applied response guidance already carries the short code core and its conditional pointers for ordinary work; this skill adds the explicit review, assessment, and communication branches.
+Handle simple questions, translations and shorter restatements directly. Leave ordinary coding to host guidance. For agent instructions use `context-optimization`. For RTK work use `rtk-setup` or `rtk-filter-design`.
 
-Before writing a user-facing result, read [the human communication contract](references/human-communication.md) once per task, unless it is already loaded.
+Read [human communication](references/human-communication.md) before replying. Load only matching branches and read each reference once per task.
 
-Load only the branch that matches the request:
-
-- Review or simplification of code or a design, or an in-scope code or design change requested through this skill: read [design and code simplicity](references/design-and-code-simplicity.md), including its scope and result sections. Run its full bounded challenge only when the user explicitly requests a simplicity challenge, review, or simplification, or when the quick pass identifies a material complexity risk.
-- Task or verification effort: read [task economy](references/task-economy.md). Add [verification economy](references/verification-economy.md) for choosing, reviewing, or reporting validation; [repeatable-work economy](references/repeatable-work-economy.md) for repeated manual work or an automation choice; [debugging feedback economy](references/debugging-feedback-economy.md) for debugging efficiency, performance regressions, or repeated failed fixes in an authorized coding task; and [RTK evidence interpretation](references/rtk-evidence.md) when RTK history, `rtk gain`, or filtered output informs the assessment.
+- For code or design reviews and changes requested through this skill, apply the [quick ladder](references/quick-ladder.md) and the Scope and Result sections of [design and code simplicity](references/design-and-code-simplicity.md). Run the full bounded challenge only when the user explicitly requests a review, simplification or simplicity challenge, or the ladder reveals material complexity risk.
+- Before adding or changing tests, or when reviewing tests, apply the [test guidance](references/test-surface.md). Test edits alone do not trigger the full design challenge.
+- For task or verification effort, read [task economy](references/task-economy.md). Add [verification](references/verification-economy.md) to choose, review or report checks, [repeatable work](references/repeatable-work-economy.md) for manual repetition or automation decisions, [debugging](references/debugging-feedback-economy.md) for investigation effort, performance regressions or repeated failed fixes, and [RTK evidence](references/rtk-evidence.md) when relying on history, `rtk gain` or filtered output.
 - Only for commit messages, pull request descriptions, release notes, or change summaries: read [the change communication contract](references/change-communication.md). Project-specific conventions take priority.
 
 The effort and communication branches need no code review, RTK inspection, or design reference.

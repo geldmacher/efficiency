@@ -49,6 +49,18 @@ The following results answer different questions:
 
 Run a live app check when it is part of the assignment and needed for the changed behavior. See [release and runtime verification](#release-and-runtime-verification) for the separate procedures.
 
+### Check the context budget
+
+Run `npm run measure:context` to build temporary packages and list each scenario's files, text length, estimated tokens and limit. The release check uses the same temporary build for validation and measurement. No installation or model call is involved.
+
+The base is the Grok Build rule including frontmatter, the optional Codex guidance, or zero when neither applies. Each file counts once per scenario. The estimates exclude discovery metadata, command wrappers, other instructions and tool output.
+
+Measure each conditional read separately. Compare a test edit (`testChanges`), a simple design decision (`quickDesign`) and a change requiring both (`quickDesignWithTests`). Material risk adds the full comparison to the quick check (`designRisk`). Both explicit review scenarios include tests in scope and count the skill, human communication, quick check, full comparison and test guidance.
+
+Each file contributes its JavaScript string length divided by four, rounded up. These estimates describe a fixed reading scenario. Use [runtime probes](runtime-smoke.md#task-selection-cases) to observe actual reads. Provider usage and billing require separate evidence.
+
+The [limits](../scripts/context-limits.json) use the largest measured target per scenario plus 10%, rounded up to the next hundred. The check warns at 90% and fails above the limit or on missing or empty documents. It never raises limits. When changing a loading condition, check the scenario list in [the measurement script](../scripts/measure-context.mjs) and compare the affected behavior before revising a budget.
+
 ## Four deterministic targets
 
 A **target** is a package prepared for one plugin format. `npm run build:targets` creates four separate, reproducible packages under `.build/plugins`:

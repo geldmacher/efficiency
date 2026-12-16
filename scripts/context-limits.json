@@ -1,0 +1,12 @@
+{
+  "base": 1100,
+  "debugging": 2000,
+  "verification": 1700,
+  "repeatedEdits": 1600,
+  "testChanges": 1600,
+  "quickDesign": 2000,
+  "quickDesignWithTests": 2500,
+  "designRisk": 4200,
+  "review": 6100,
+  "reviewWithoutGuidance": 5100
+}

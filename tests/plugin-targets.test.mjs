@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -17,6 +18,7 @@ import test from "node:test";
 import { parse } from "yaml";
 import { buildPluginTargets, validateBuiltTarget } from "../scripts/build-plugin-targets.mjs";
 import { checkLinks } from "../scripts/check-links.mjs";
+import { measureContext } from "../scripts/measure-context.mjs";
 import { defaultRoot } from "../scripts/validate-plugin.mjs";
 
 import { portableSkills } from "./helpers/plugin-surface.mjs";
@@ -25,13 +27,18 @@ import {
   userOnlySkills,
 } from "../scripts/plugin-components.mjs";
 
+function copyPluginSource(destination) {
+  cpSync(defaultRoot, destination, {
+    recursive: true,
+    filter: (path) => ![".git", ".build", "node_modules"].includes(basename(path)),
+  });
+}
+
 test("packages contain only user documentation, required artwork and target schemas", () => {
   const temporary = mkdtempSync(join(tmpdir(), "efficiency-doc-boundary-"));
   try {
     const source = join(temporary, "source");
-    cpSync(defaultRoot, source, { recursive: true,
-      filter: (path) => ![".git", ".build", "node_modules"].includes(path.split(/[\\/]/).at(-1)),
-    });
+    copyPluginSource(source);
     writeFileSync(join(source, "docs", "future-guide.md"), "Additional documentation sentinel\n");
     const built = buildPluginTargets(join(temporary, "targets"), source);
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
@@ -145,7 +152,8 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     assert.equal(existsSync(join(first.opencode.path, "agents")), false);
     assert.equal(existsSync(join(first.opencode.path, "rules")), false);
     assert.equal(existsSync(join(first.opencode.path, "skills", "response-simplicity-setup")), false);
-    for (const reference of ["human-communication.md", "change-communication.md"]) {
+    for (const reference of ["human-communication.md", "change-communication.md", "quick-ladder.md", "test-surface.md",
+      "design-and-code-simplicity.md", "debugging-feedback-economy.md", "verification-economy.md", "repeatable-work-economy.md"]) {
       for (const target of [first["agent-plugins"].path, first.cursor.path, first.codex.path, first.opencode.path]) {
         assert.equal(
           existsSync(join(target, "skills", "efficiency", "references", reference)),
@@ -166,6 +174,7 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     assert.equal(existsSync(join(first.cursor.path, "AGENTS.md")), false);
     assert.equal(existsSync(join(first["agent-plugins"].path, "AGENTS.md")), false);
     const responseGuidance = readFileSync(join(first.codex.path, "AGENTS.md"), "utf8");
+    assert.ok(existsSync(join(first.codex.path, "skills/response-simplicity-setup/references/legacy-response-simplicity.txt")));
     assert.equal(responseGuidance, readFileSync(join(first.codex.path,
       "skills/response-simplicity-setup/references/response-simplicity.md"), "utf8"));
     const cursorRuleBody = readFileSync(join(first.cursor.path, "rules/response-simplicity.mdc"), "utf8")
@@ -179,6 +188,108 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     }
   } finally {
     rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test("the installed rule and configured guidance lead to the same design files from outside the workspace", (t) => {
+  const tmp = mkdtempSync(join(tmpdir(), "efficiency design paths-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const targets = buildPluginTargets(tmp);
+  for (const [host, entry] of [["cursor", "rules/response-simplicity.mdc"], ["codex", "AGENTS.md"]]) {
+    const root = targets[host].path;
+    const guidance = readFileSync(join(root, entry), "utf8");
+    const route = guidance.match(/^- New abstraction, layer or configuration → `([^`]+)`$/m);
+    assert.ok(route, `${host} needs an actionable path for a configuration request`);
+    const quick = resolve(root, route[1]);
+    const references = join(root, "skills/efficiency/references");
+    assert.equal(quick, join(references, "quick-ladder.md"));
+    const ladder = readFileSync(quick, "utf8");
+    const link = ladder.match(/\[bounded challenge\]\(([^)]+)\)/);
+    assert.ok(link, `${host} must expose the conditional second step`);
+    const full = resolve(dirname(quick), link[1]);
+    assert.equal(full, join(references, "design-and-code-simplicity.md"));
+    assert.match(readFileSync(full, "utf8"), /^## Bounded challenge$/m);
+  }
+});
+
+test("context budget separates configured guidance, the quick check and a full review", (t) => {
+  const tmp = mkdtempSync(join(tmpdir(), "efficiency-context-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const targets = buildPluginTargets(tmp);
+  const rows = measureContext(targets);
+  // Use the expected package inputs as the oracle. Two reported totals can omit the same file.
+  function checkBudget(host, scenario, documents) {
+    const label = `${host} ${scenario}`;
+    const row = rows.find((item) => item.host === host && item.scenario === scenario);
+    assert.ok(row, label);
+    assert.deepEqual(row.documents, documents, label);
+    const root = targets[host.startsWith("codex-") ? "codex" : host].path;
+    const lengths = documents.map((file) => readFileSync(join(root, file), "utf8").length);
+    assert.equal(row.characters, lengths.reduce((sum, length) => sum + length, 0), `${label} characters`);
+    assert.equal(row.tokens, lengths.reduce((sum, length) => sum + Math.ceil(length / 4), 0), `${label} tokens`);
+  }
+
+  const quick = "skills/efficiency/references/quick-ladder.md";
+  const full = "skills/efficiency/references/design-and-code-simplicity.md";
+  const tests = "skills/efficiency/references/test-surface.md";
+  const review = ["skills/efficiency/SKILL.md", "skills/efficiency/references/human-communication.md", quick, full, tests];
+  for (const host of ["codex-default", "agent-plugins", "opencode"]) {
+    checkBudget(host, "base", []);
+    checkBudget(host, "reviewWithoutGuidance", review);
+  }
+  for (const [host, rule] of [["cursor", "rules/response-simplicity.mdc"], ["codex-configured", "AGENTS.md"]]) {
+    checkBudget(host, "base", [rule]);
+    checkBudget(host, "debugging", [rule, "skills/efficiency/references/debugging-feedback-economy.md"]);
+    checkBudget(host, "verification", [rule, "skills/efficiency/references/verification-economy.md"]);
+    checkBudget(host, "repeatedEdits", [rule, "skills/efficiency/references/repeatable-work-economy.md"]);
+    checkBudget(host, "testChanges", [rule, tests]);
+    checkBudget(host, "quickDesign", [rule, quick]);
+    checkBudget(host, "quickDesignWithTests", [rule, quick, tests]);
+    checkBudget(host, "designRisk", [rule, quick, full]);
+    checkBudget(host, "review", [rule, ...review]);
+  }
+  for (const item of rows) assert.equal(new Set(item.documents).size, item.documents.length);
+});
+
+test("packaged text warns at 90%, fails above the cap and cannot silently omit a reference", (t) => {
+  const tmp = mkdtempSync(join(tmpdir(), "efficiency-context-boundary-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const targets = buildPluginTargets(tmp);
+  const limits = JSON.parse(readFileSync(join(defaultRoot, "scripts/context-limits.json"), "utf8"));
+  limits.base = 100;
+  for (const [characters, tokens, status] of [[356, 89, "OK"], [357, 90, "WARN"], [400, 100, "WARN"], [401, 101, "FAIL"]]) {
+    writeFileSync(join(targets.cursor.path, "rules/response-simplicity.mdc"), "ü".repeat(characters));
+    const base = measureContext(targets, limits).find((row) => row.host === "cursor" && row.scenario === "base");
+    assert.deepEqual([base.characters, base.tokens, base.status], [characters, tokens, status]);
+  }
+  delete limits.debugging;
+  assert.throws(() => measureContext(targets, limits), /Invalid context limit for debugging/);
+  const file = join(targets.codex.path, "skills/efficiency/references/verification-economy.md");
+  writeFileSync(file, " ");
+  assert.throws(() => measureContext(targets), /Empty context document.*verification-economy/);
+  rmSync(file);
+  assert.throws(() => measureContext(targets), /ENOENT.*verification-economy/);
+});
+
+test("context CLI allows a warning at the limit and blocks release one token above it", (t) => {
+  const source = mkdtempSync(join(tmpdir(), "efficiency-context-cli-"));
+  t.after(() => rmSync(source, { recursive: true, force: true }));
+  copyPluginSource(source);
+  symlinkSync(join(defaultRoot, "node_modules"), join(source, "node_modules"), "junction");
+
+  const limitsPath = join(source, "scripts/context-limits.json");
+  const limits = JSON.parse(readFileSync(limitsPath, "utf8"));
+  const characters = readFileSync(join(source, "rules/response-simplicity.mdc"), "utf8").length;
+  const tokens = Math.ceil(characters / 4);
+  for (const [limit, status, exitCode] of [[tokens, "WARN", 0], [tokens - 1, "FAIL", 1]]) {
+    writeFileSync(limitsPath, JSON.stringify({ ...limits, base: limit }));
+    const result = spawnSync(process.execPath, ["scripts/build-plugin-targets.mjs", "--check", "--context"], {
+      cwd: source, encoding: "utf8", timeout: 30000,
+    });
+    assert.ifError(result.error);
+    const expected = `${status} | cursor | base | ${characters} | ${tokens} / ${limit} |`;
+    assert.ok(result.stdout.includes(expected), result.stderr || result.stdout);
+    assert.equal(result.status, exitCode, expected);
   }
 });
 
@@ -220,9 +331,7 @@ test("temporary source roots and their ancestors stay unchanged when rejected as
   const work = mkdtempSync(join(tmpdir(), "efficiency-source-boundary-"));
   const source = join(work, "source");
   try {
-    cpSync(defaultRoot, source, { recursive: true,
-      filter: (path) => ![".git", ".build", "node_modules"].includes(path.split(/[\\/]/).at(-1)),
-    });
+    copyPluginSource(source);
     mkdirSync(join(source, ".git"));
     writeFileSync(join(source, ".git", "keep.txt"), "source sentinel\n");
     const before = directorySnapshot(work, "", true);

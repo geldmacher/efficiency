@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Keep earlier inline Codex blocks recognizable during setup. Give explicit response formats priority and resolve required design references from the active package even for answer-only requests.
+- Check conflicting writes across legacy and upgraded clients. Require a safe alternative when compatibility would otherwise allow silent data loss.
+- Load the quick design check separately. Explicit reviews, simplifications and material complexity risks still get the full comparison.
+- Keep all four questions available before test edits, including small changes. Preserve reply requirements and the conditions for post-change verification and repeated manual edits.
+- Add `npm run measure:context` and check packaged guidance budgets during release validation.
+
 ## 6.1.2
 
 - Document the automatic marketplace catalog synchronization boundary in the release skill and release checklist, and add a workflow contract test covering `.github/workflows/notify-marketplace.yml`.
