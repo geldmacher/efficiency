@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- Reconcile RTK instructions with stable 1.4.0. Bare `rtk init` in an interactive non-CI terminal now opens guided agent and reviewed-pipeline menus, while explicit agent flags (`--agent cursor`, `--codex`, `--opencode`), `--dry-run`, non-TTY stdio, and CI skip those menus so setup and update commands stay non-interactive. `rtk init` preserves existing file permissions and ACLs and replaces backup symlinks atomically (so project-scoped Codex uninstall checks `.codex/hooks.json` only). `rtk init --opencode --uninstall` requires `-g`. Opt-in telemetry pings restrict reported names to built-in public lists plus 30-day usage counts, prompt prior v1 opt-ins once more (`consent_version = 2`), and edit only `[telemetry]` keys in `config.toml` without overwriting invalid TOML. Hook-owned `ask` decisions on Claude Code emit a distinct `permissionDecisionReason`; Cursor and Codex hook payloads are unchanged. `schema_version = 1` TOML filters support an optional `exclude_command` regex, `rtk pipeline status` validates the live configuration and exits 1 when it does not load cleanly or drops files, built-in filters update `jj log` (diff flags pass through), `jest` (only a leading `run` is dropped), `vitest` (Vitest 5 JSON report files, coverage, file-load failures, dependency frame trimming, and `--` reporter boundary), `rtk log` (unclassified line count and samples), and `rtk grep` (passthrough when `grep` rejects RTK's parse flags), and `rtk gain --failures` honors `--project` scoping (tracking schema 5). Hook registration remains verified at RTK 1.0.0; the 1.4.0 behavior was read from the release notes and source and was not executed here.
+
 ## 6.2.0
 
 - Keep earlier inline Codex blocks recognizable during setup. Give explicit response formats priority and resolve required design references from the active package even for answer-only requests.
