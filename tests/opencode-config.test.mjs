@@ -77,6 +77,7 @@ test("OpenCode rollback reports a conflict instead of overwriting later config c
   writeFileSync(item.paths.config, foreign);
   assert.throws(() => rollbackOpenCodeChanges(applied, { home: item.home, plugin }), /changed concurrently/);
   assert.equal(readFileSync(item.paths.config, "utf8"), foreign);
+  assert.equal(readFileSync(item.commandPath, "utf8"), previousCommand);
   assertNoInstallBackups(item.root);
 });
 

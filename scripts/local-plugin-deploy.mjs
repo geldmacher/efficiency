@@ -538,7 +538,12 @@ export function deployPreparedTargets({
     nativeAttempted ||= error.nativeAttempted === true;
     const recoveryErrors = [];
     const attempt = (label, action) => {
-      try { action(); } catch (failure) { recoveryErrors.push(`${label}: ${failure.message}`); }
+      try {
+        action();
+      } catch (failure) {
+        const errors = failure instanceof AggregateError ? failure.errors : [failure];
+        for (const error of errors) recoveryErrors.push(`${label}: ${error.message}`);
+      }
     };
     if (marketplaceWritten) attempt("restore marketplace from memory", () => {
       if (!lstatExists(paths.marketplace) || !readFileSync(paths.marketplace).equals(marketplaceBytes)) {

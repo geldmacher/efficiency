@@ -1,18 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { assertPath } from "./codex-install.mjs";
 import { PLUGIN_NAME } from "./release-format.mjs";
+import { rollbackOpenCodeChanges } from "../../skills/efficiency-install-release/scripts/opencode-config.mjs";
 
+export { rollbackOpenCodeChanges };
 export const OPENCODE_COMPATIBILITY = "2.1.2";
 
 function slash(path) {
   return path.split(sep).join("/");
-}
-
-function isInside(base, candidate) {
-  const item = relative(resolve(base), resolve(candidate));
-  return item === "" || (item !== ".." && !item.startsWith(`..${sep}`) && !item.startsWith(sep));
 }
 
 function lstatExists(path) {
@@ -308,27 +305,6 @@ export function applyOpenCodeChanges(plan, applied, hooks = {}) {
   if (hooks.afterConfig) hooks.afterConfig();
   for (const file of files.filter((item) => item.kind === "opencode-command")) write(file);
   if (hooks.afterCommands) hooks.afterCommands();
-}
-
-export function rollbackOpenCodeChanges(applied, { home, plugin }) {
-  const writes = applied?.writes ?? [];
-  if (!writes.length) return;
-  const originals = new Map((applied.originals ?? []).map((file) => [file.path, file]));
-  const paths = openCodePaths(home, plugin);
-  for (const written of writes) {
-    const original = originals.get(written.path);
-    if (!original) throw new Error(`OpenCode in-memory restore is missing original bytes: ${written.path}`);
-    const target = resolve(written.path);
-    if (target !== paths.config && !isInside(paths.commands, target)) {
-      throw new Error(`OpenCode restore target is outside the shared config: ${written.path}`);
-    }
-    if (!isInside(home, target)) throw new Error(`OpenCode restore target is outside the selected home: ${target}`);
-    assertUnchanged(home, target, written);
-    if (original.existed) {
-      if (original.bytes === null || original.bytes === undefined) throw new Error(`OpenCode in-memory restore is missing original bytes: ${target}`);
-      atomicWrite(home, target, original.bytes, written, original.mode ?? 0o600);
-    } else if (lstatExists(target)) rmSync(target, { force: true });
-  }
 }
 
 function ownedOpenCodeCommands(packageRoot, plugin) {
