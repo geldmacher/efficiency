@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.2.3
+
 - Exclude colocated tests, their snapshots and source maps from plugin packages. Reject leaked tests and repository guides. Compare packaged skills to source so an omission shared by all targets fails the build checks.
 
 ## 6.2.2
