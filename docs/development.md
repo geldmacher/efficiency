@@ -36,7 +36,7 @@ git diff --check
 
 `release-check` builds temporary packages and checks manifests, skill discovery, file paths, version alignment, links, policy contracts, and regression tests. `git diff --check` catches whitespace errors. Neither command installs or publishes the plugin.
 
-For example, after changing `docs/usage.md`, the package check confirms that the guide is included in each package and its local file links resolve. It does not establish that a new user understands the instructions; that still needs a content review or user feedback.
+For example, after changing `docs/installation.md`, the package check confirms that the guide is included in each package and its local file links resolve. It does not establish that a new user understands the instructions; that still needs a content review or user feedback.
 
 The following results answer different questions:
 
@@ -72,7 +72,7 @@ A **target** is a package prepared for one plugin format. `npm run build:targets
 | Codex | `.build/plugins/codex/geldmacher-efficiency` | Codex manifest, six portable skills, the Codex-only setup skill, and generated response `AGENTS.md` |
 | OpenCode 2.1.2 | `.build/plugins/opencode/geldmacher-efficiency` | OpenCode manifest, the same six skills, and one generated command per skill |
 
-Each installable package contains only user documentation, required components, and `assets/logo.svg`; development guides, runtime procedures, historical receipts and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
+Each installable package contains only runtime components, `LICENSE`, `docs/installation.md` (referenced by `efficiency-install-release`), and manifest-referenced `assets/logo.svg` in Grok Build and Codex; repository documentation (`README.md`, `CHANGELOG.md`, `docs/usage.md`), development guides, runtime procedures, historical receipts, and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
 
 ### Why the packages differ
 
