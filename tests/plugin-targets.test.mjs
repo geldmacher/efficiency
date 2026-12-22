@@ -63,8 +63,7 @@ test("packages contain only runtime-needed documentation, manifest-referenced ar
       assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
       assert.equal(Object.hasOwn(snapshot, "skills/efficiency-install-release/SKILL.md"), true);
       assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
-      assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/scripts/install-release.mjs"),
-        target === "cursor" || target === "codex");
+      assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/scripts/install-release.mjs"), false);
       assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
       assert.deepEqual(snapshot[runtime], readFileSync(join(source, runtime)), target);

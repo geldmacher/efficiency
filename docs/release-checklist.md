@@ -1,5 +1,7 @@
 # Release checklist
 
+Before packaging and publication, require both `npm run release-check` and `git diff --check`. Stop on either failure. The release receipt retains `command` for installed readers. It attests only to the named npm check.
+
 Use the complete `npm run release-check` gate for manifest validation, discovery, host isolation, schema hashes, links, deterministic packages, instruction boundaries, and executable regression tests. Review its actual result and `git diff --check`; do not recheck these contracts manually.
 
 Check that OpenCode install and uninstall preserve unrelated settings and commands. See the [OpenCode installation procedure](installation.md#opencode).
@@ -17,7 +19,7 @@ See [release validation](release-validation.md) for the mechanism and its failur
 
 ## Checks matched to the change
 
-- [ ] For installer, RTK lifecycle, or packaging changes, run `node .agents/skills/verify-release-install/scripts/verify.mjs`. Inspect its retained report and CLI transcripts after fixture cleanup. It executes the packaged CLIs from a temporary extraction path and a different working directory, including platform path aliases such as macOS `/var` and `/private/var`. The optional RTK drive uses isolated tool doubles and retains successful plugin installation through companion failure. Assert expected output and resulting state, not exit code alone.
+- [ ] For installer or packaging changes, run `node --test tests/release-install.test.mjs tests/plugin-github-release.test.mjs`. Check preview, update, conflict handling and downgrade rejection in isolated profiles. Compare the installed content and preserved settings after each transition. Run `node --test tests/rtk-lifecycle.test.mjs` separately for RTK lifecycle changes.
 - [ ] For instruction changes, inspect representative matching and non-matching requests and verify that each remaining loading path supplies its necessary constraints. A content review or text assertion does not prove model behavior or human comprehension.
 - [ ] Review the final changes for protected data, unexpected generated files, accidental public capability removal and obsolete references. Keep release receipts and recovery state outside cleanup.
 

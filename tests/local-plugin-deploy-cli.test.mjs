@@ -116,7 +116,7 @@ test("local CLI previews, deploys, repairs cache, updates and reports native rol
     const failed = drive(["deploy"], 1);
     assert.equal(failed.previous_install_retained, false);
     assert.equal(failed.native_installation, "unverified_after_failure");
-    assert.match(failed.next_step, /older GitHub release/);
+    assert.match(failed.next_step, /current GitHub release/);
     for (const host of ["cursor", "codex"]) assert.notEqual(receipt(host), old[host]);
     assert.equal(readFileSync(marketplacePath, "utf8"), marketplaceBefore);
     const nativeAfterFailure = JSON.parse(readFileSync(join(home, "native.json"))).installed[0];
@@ -165,7 +165,7 @@ test("local CLI previews, deploys, repairs cache, updates and reports native rol
     const migrationFailure = drive(["deploy"], 1);
     assert.equal(migrationFailure.previous_install_retained, false);
     assert.equal(migrationFailure.native_installation, "unverified_after_failure");
-    assert.match(migrationFailure.next_step, /older GitHub release/);
+    assert.match(migrationFailure.next_step, /current GitHub release/);
     for (const host of ["cursor", "codex"]) {
       assert.equal(lstatSync(source(host)).isSymbolicLink(), false);
       assert.deepEqual(snapshot(legacy[host]), snapshots[host]);

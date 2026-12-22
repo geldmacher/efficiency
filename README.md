@@ -18,7 +18,7 @@ Efficiency is a plugin for **Grok Build (formerly Cursor), Codex, and OpenCode 2
 
 ### 1. Install and activate
 
-Install and update `geldmacher-efficiency` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For manual installation, use the [verified release ZIP instructions](docs/installation.md#manual-installation).
+Install and update `geldmacher-efficiency` from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). For direct installation, use the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill).
 
 Grok Build desktop still uses the Cursor plugin layout. The release host is `cursor`, the manifest is `.cursor-plugin/plugin.json`, and local development installs to `~/.cursor/plugins/local/geldmacher-efficiency`. Rules, skills, and hook events stay on that layout. The Grok Build Terminal UI (`grok`) is a separate product and is not an install target.
 
@@ -77,7 +77,7 @@ The [usage guide](docs/usage.md) has copyable requests for both apps, expected r
 
 ## Install and update
 
-Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-efficiency` and follow the steps for your host. For a manual installation or rollback, follow the [verified release ZIP instructions](docs/installation.md#manual-installation). Older local copies and release installs are not removed automatically; see [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Development checkouts use the separate developer deployment workflow.
+Install and update this plugin from the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace). Select `geldmacher-efficiency` and follow the steps for your host. For a direct installation or update, follow the [direct release installer guide](docs/installation.md#install-or-update-with-the-release-skill). Older local copies and release installs are not removed automatically; see [Upgrading from older installs](docs/installation.md#upgrading-from-older-installs). Development checkouts use the separate developer deployment workflow.
 
 ## Learn more
 

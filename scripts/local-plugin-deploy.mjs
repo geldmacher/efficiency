@@ -23,7 +23,9 @@ import { marketplaceDocument, codexList, codexSourceInstallation, cacheState, in
 import {
   applyOpenCodeChanges,
   assertStandardOpenCodeConfig,
+  beginOpenCodeSwap,
   commandSourcesFromPackage,
+  finishOpenCodeRegistration,
   openCodePaths,
   planOpenCodeChanges,
   rollbackOpenCodeChanges,
@@ -459,7 +461,7 @@ export function deployPreparedTargets({
   if (dryRun) return plan;
   const codexCurrent = !selectedHosts.includes("codex") || (!marketplaceChanged && codexBefore.current);
   const opencodeCurrent = !selectedHosts.includes("opencode") || (!opencodePlan.config.change && !opencodePlan.commands.change);
-  if (changedHosts.length === 0 && codexCurrent && opencodeCurrent) return { ...plan, no_op: true };
+  if (changedHosts.length === 0 && codexCurrent && opencodeCurrent && !opencodePlan?.pending) return { ...plan, no_op: true };
 
   const staged = {};
   const swapped = [];
@@ -471,6 +473,7 @@ export function deployPreparedTargets({
     if (simulateFailure === "after-stage") throw new Error("simulated failure after stage");
     for (const host of changedHosts) {
       const destination = paths[host];
+      if (host === "opencode") beginOpenCodeSwap(opencodePlan);
       const previous = existingBundle(destination, { plugin, host });
       const entry = { host, destination, previousRemoved: false, placed: false };
       swapped.push(entry);
@@ -527,6 +530,7 @@ export function deployPreparedTargets({
         env,
       });
       if (verified.config.change || verified.commands.change) throw new Error("OpenCode registration failed post-deploy verification");
+      finishOpenCodeRegistration(opencodePlan);
     }
     return {
       ...plan,
@@ -538,7 +542,12 @@ export function deployPreparedTargets({
     nativeAttempted ||= error.nativeAttempted === true;
     const recoveryErrors = [];
     const attempt = (label, action) => {
-      try { action(); } catch (failure) { recoveryErrors.push(`${label}: ${failure.message}`); }
+      try {
+        action();
+      } catch (failure) {
+        const errors = failure instanceof AggregateError ? failure.errors : [failure];
+        for (const error of errors) recoveryErrors.push(`${label}: ${error.message}`);
+      }
     };
     if (marketplaceWritten) attempt("restore marketplace from memory", () => {
       if (!lstatExists(paths.marketplace) || !readFileSync(paths.marketplace).equals(marketplaceBytes)) {
@@ -562,7 +571,7 @@ export function deployPreparedTargets({
       recovery_errors: recoveryErrors,
       native_installation: nativeAttempted ? "unverified_after_failure" : "not_changed",
       next_step: directoryChanged
-        ? `Plugin directories were replaced and the previous copies were not retained. Reinstall an older GitHub release to recover the previous plugin.${nativeAttempted ? " Native installation is unverified; do not delete Codex caches manually." : ""}`
+        ? `Plugin directories were replaced and the previous copies were not retained. Reinstall the current GitHub release after inspecting the reported paths.${nativeAttempted ? " Native installation is unverified; do not delete Codex caches manually." : ""}`
         : "The previous installation was left in place. Resolve the reported conflict before retrying.",
     } });
   } finally {

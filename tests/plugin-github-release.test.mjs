@@ -131,7 +131,7 @@ function prepareFixture(item, releaseRoot = join(item.fixtureRoot, "releases")) 
     root: item.repository,
     releaseRoot,
     targetBuilder,
-    releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+    releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
   });
 }
 
@@ -205,6 +205,7 @@ function publicationRunner(prepared, {
   const queuedViews = [...views];
   const queuedTagCommits = tagCommits ? [...tagCommits] : null;
   const runner = (command, args, options = {}) => {
+    if (command === "npm" && args.join(" ") === "run release-check") return { status: 0, stdout: "", stderr: "" };
     calls.push([command, [...args]]);
     if (command === "git" && args[0] === "ls-remote") {
       const commit = queuedTagCommits?.length ? queuedTagCommits.shift() : tagCommit;
@@ -440,7 +441,7 @@ test("complete release commits every validated non-ignored change and publishes 
       targetBuilder,
       releaseGate: (root) => {
         gateHead = git(root, "rev-parse", "HEAD");
-        return { command: "npm run release-check", result: "passed" };
+        return { commands: ["npm run release-check", "git diff --check"], result: "passed" };
       },
     });
     assert.equal(gateHead, originalHead, "release gate must run before the release commit");
@@ -477,7 +478,7 @@ test("complete release reuses a clean release-ready commit without creating anot
       releaseRoot: join(item.fixtureRoot, "releases"),
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     });
     assert.equal(result.commit_created, false);
     assert.equal(result.commit_sha, originalHead);
@@ -497,7 +498,7 @@ test("complete release idempotently verifies an already exact GitHub Release", (
       releaseRoot,
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     };
     const first = completeRelease(options);
     const createCalls = stub.calls.filter(([command, args]) => command === "gh" && args[1] === "create").length;
@@ -556,7 +557,7 @@ test("complete release rejects unreachable GitHub and unsafe candidate content b
         releaseRoot: join(item.fixtureRoot, "releases"),
         runner: stub.runner,
         targetBuilder,
-        releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+        releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
       }), {
         network: /unreachable/,
         secret: /recognizable secret/,
@@ -584,7 +585,7 @@ test("complete release rejects branch, authentication, and remote-baseline confl
         releaseRoot: join(item.fixtureRoot, "releases"),
         runner: stub.runner,
         targetBuilder,
-        releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+        releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
       }), {
         branch: /requires the main branch/,
         auth: /authentication failed/,
@@ -613,7 +614,7 @@ test("complete release restores the original index and changelog when commit cre
       releaseRoot: join(item.fixtureRoot, "releases"),
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     }), /commit hook rejected release/);
     assert.equal(readFileSync(join(item.repository, "CHANGELOG.md"), "utf8"), pending);
     assert.equal(git(item.repository, "diff", "--cached", "--name-only"), "staged.txt");
@@ -640,7 +641,7 @@ test("complete release resumes an exact committed state after preparation fails"
         if (failPreparation) throw new Error("target preparation failed");
         return targetBuilder(outputRoot);
       },
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     };
     assert.throws(() => completeRelease(options), /target preparation failed/);
     const releaseCommit = git(item.repository, "rev-parse", "HEAD");
@@ -667,7 +668,7 @@ test("complete release retains and resumes an exact local commit after an atomic
       releaseRoot,
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     };
     let failure;
     try { completeRelease(options); }
@@ -704,7 +705,7 @@ test("complete release preserves NUL-delimited candidate paths containing newlin
       releaseRoot: join(item.fixtureRoot, "releases"),
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     });
     const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: item.repository }).toString("utf8").split("\0");
     assert.equal(result.status, "published");
@@ -725,7 +726,7 @@ test("a prepared retry state recovers the exact release commit after the commit 
       releaseRoot,
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     };
     assert.throws(() => completeRelease(options), /atomic main and release tag push failed/);
     const statePath = join(releaseRoot, `.release-v${version}.json`);
@@ -754,7 +755,7 @@ test("complete release refuses mixed remote main and tag state without repair", 
       releaseRoot: join(item.fixtureRoot, "releases"),
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     }), /mixed remote state/);
     assert.equal(stub.calls.some(([command, args]) => command === "git" && args[0] === "push"), false);
     assert.notEqual(spawnSync("git", ["show-ref", "--verify", `refs/tags/v${version}`], { cwd: item.repository }).status, 0);
@@ -773,7 +774,7 @@ test("complete release rejects annotated local and remote tags before release mu
       releaseRoot: join(local.fixtureRoot, "releases"),
       runner: stub.runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     }), /must be lightweight, not annotated/);
   } finally {
     rmSync(local.fixtureRoot, { recursive: true, force: true });
@@ -798,7 +799,7 @@ test("complete release rejects annotated local and remote tags before release mu
       releaseRoot: join(remote.fixtureRoot, "releases"),
       runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     }), /must be lightweight, not annotated/);
   } finally {
     rmSync(remote.fixtureRoot, { recursive: true, force: true });
@@ -825,7 +826,7 @@ test("final staged tree equality with HEAD produces a no-op release commit decis
       releaseRoot: join(item.fixtureRoot, "releases"),
       runner,
       targetBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     });
     assert.equal(result.commit_created, false);
     assert.equal(result.commit_sha, originalHead);
@@ -906,7 +907,7 @@ test("prepare uses an immutable HEAD materialization and rejects live source dri
       root: item.repository,
       releaseRoot: join(item.fixtureRoot, "releases"),
       targetBuilder: driftingBuilder,
-      releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+      releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
     }), /repository must be clean|repository drifted while building release assets/);
     assert.ok(observedSnapshot);
     assert.equal(existsSync(observedSnapshot), false, "temporary immutable source must be removed");
@@ -931,7 +932,6 @@ test("independent preparations produce byte-identical closed Cursor and Codex re
       `geldmacher-efficiency-cursor-v${version}.zip`,
       `geldmacher-efficiency-opencode-v${version}.zip`,
       "provenance.json",
-      "provenance.schema1.json",
     ]);
     for (const name of readdirSync(first.directory)) {
       assert.deepEqual(readFileSync(join(first.directory, name)), readFileSync(join(second.directory, name)), name);
@@ -940,9 +940,9 @@ test("independent preparations produce byte-identical closed Cursor and Codex re
     assert.equal(verified.provenance.source.commit_sha, git(item.repository, "rev-parse", "HEAD"));
     assert.equal(verified.provenance.source.tree_sha, git(item.repository, "rev-parse", "HEAD^{tree}"));
     assert.equal(verified.provenance.release_gate.result, "passed");
-    assert.equal(verified.provenance.schema, 2);
+    assert.equal(verified.provenance.schema, 3);
     assert.equal(verified.provenance.published_assets.includes("provenance.schema1.json"), false);
-    assert.match(readFileSync(join(first.directory, "RELEASE_NOTES.md"), "utf8"), /schema-1 provenance sha256: [0-9a-f]{64}\n$/);
+    assert.doesNotMatch(readFileSync(join(first.directory, "RELEASE_NOTES.md"), "utf8"), /schema-1 provenance sha256: [0-9a-f]{64}\n$/);
     for (const host of ["cursor", "codex", "opencode"]) {
       const entries = zipEntries(join(first.directory, first.provenance.targets[host].archive));
       assert.ok(entries.every((entry) => entry.name === `${PLUGIN_NAME}/` || entry.name.startsWith(`${PLUGIN_NAME}/`)));
@@ -966,7 +966,7 @@ test("two production-target preparations from one clean release-cut snapshot are
     root: item.repository,
     ...(releaseRoot ? { releaseRoot } : {}),
     targetBuilder: buildPluginTargets,
-    releaseGate: () => ({ command: "npm run release-check", result: "passed" }),
+    releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
   });
   try {
     const first = prepare();
@@ -977,7 +977,7 @@ test("two production-target preparations from one clean release-cut snapshot are
     assert.ok(first.provenance.targets.cursor.file_count > 30);
     assert.ok(first.provenance.targets.codex.file_count > 25);
     assert.ok(first.provenance.targets.opencode.file_count > 25);
-    assert.equal(first.provenance.schema, 2);
+    assert.equal(first.provenance.schema, 3);
     for (const name of first.provenance.published_assets) {
       assert.deepEqual(readFileSync(join(first.directory, name)), readFileSync(join(second.directory, name)), name);
     }
@@ -1001,7 +1001,7 @@ test("two production-target preparations from one clean release-cut snapshot are
   }
 });
 
-test("schema 1 provenance accepts only Cursor and Codex targets", () => {
+test("only schema 3 provenance with all three host targets is accepted", () => {
   const releaseVersion = "3.10.0";
   const target = (host) => ({
     archive: `geldmacher-efficiency-${host}-v${releaseVersion}.zip`,
@@ -1018,7 +1018,7 @@ test("schema 1 provenance accepts only Cursor and Codex targets", () => {
     tag: `v${releaseVersion}`,
     repository: "geldmacher/efficiency",
     source: { clean: true, commit_sha: "c".repeat(40), tree_sha: "d".repeat(40) },
-    release_gate: { command: "npm run release-check", result: "passed" },
+    release_gate: { commands: ["npm run release-check", "git diff --check"], result: "passed" },
     release_notes_sha256: "e".repeat(64),
     receipt_sha256: "f".repeat(64),
     targets: { cursor: target("cursor"), codex: target("codex") },
@@ -1030,15 +1030,10 @@ test("schema 1 provenance accepts only Cursor and Codex targets", () => {
       "SHA256SUMS",
     ],
   };
-  assert.doesNotThrow(() => validateProvenance(provenance));
-  const extraHost = structuredClone(provenance);
-  extraHost.targets.opencode = target("opencode");
-  assert.throws(() => validateProvenance(extraHost), /provenance targets fields differ/);
-  const schema2 = structuredClone(provenance);
-  schema2.schema = 2;
-  assert.throws(() => validateProvenance(schema2), /provenance targets fields differ/);
-  schema2.targets.opencode = target("opencode");
-  schema2.published_assets = [
+  const current = { ...provenance, schema: 3 };
+  assert.throws(() => validateProvenance(current), /provenance targets fields differ/);
+  current.targets.opencode = target("opencode");
+  current.published_assets = [
     `geldmacher-efficiency-cursor-v${releaseVersion}.zip`,
     `geldmacher-efficiency-codex-v${releaseVersion}.zip`,
     `geldmacher-efficiency-opencode-v${releaseVersion}.zip`,
@@ -1046,7 +1041,8 @@ test("schema 1 provenance accepts only Cursor and Codex targets", () => {
     "provenance.json",
     "SHA256SUMS",
   ];
-  assert.doesNotThrow(() => validateProvenance(schema2));
+  assert.doesNotThrow(() => validateProvenance(current));
+  for (const schema of [1, 2, "3"]) assert.throws(() => validateProvenance({ ...current, schema }), /schema|identity/);
 });
 
 test("preparation is idempotent for identical bytes and refuses a conflicting derived set", () => {
@@ -1397,4 +1393,65 @@ test("release readiness aborts before the receive-pack probe when GitHub authent
   const { calls, runner } = readinessRunner({ authenticated: false, apiStatus: 1, apiStdout: "", apiStderr: "bad credentials" });
   assert.throws(() => assertGitHubReady("/tmp/readiness", runner), /GitHub authentication failed/);
   assert.equal(calls.some(([command, args]) => command === "git" && args[0] === "push"), false);
+});
+
+test("preparation and separate publication stop at either failed release check", (t) => {
+  const item = repositoryFixture();
+  t.after(() => rmSync(item.fixtureRoot, { recursive: true, force: true }));
+  const options = { root: item.repository, releaseRoot: join(item.fixtureRoot, "releases"), targetBuilder };
+  const prepared = prepareFixture(item);
+  const run = defaultRunner;
+  const checks = ["npm run release-check", "git diff --check"];
+  for (const fail of checks) {
+    for (const publish of [false, true]) {
+      const seen = [];
+      const runner = (command, args, settings) => {
+        const name = [command, ...args].join(" ");
+        assert.notEqual(command, "gh");
+        if (!checks.includes(name)) return run(command, args, settings);
+        seen.push(name);
+        return { status: name === fail ? 1 : 0, stdout: "", stderr: "fixture failure" };
+      };
+      assert.throws(() => publish
+        ? publishRelease(prepared.receipt, { ...options, runner })
+        : prepareRelease({ ...options, runner }), new RegExp(fail + " failed"));
+      assert.deepEqual(seen, checks.slice(0, checks.indexOf(fail) + 1));
+    }
+  }
+  const rejectCommit = (command, args, settings) => {
+    assert.notEqual(command, "gh");
+    if (command === "npm") return { status: 0, stdout: "", stderr: "" };
+    if (args[0] === "diff-tree" && args.includes("--check")) {
+      assert.ok(args.includes(prepared.provenance.source.commit_sha));
+      return { status: 2, stdout: "invalid release commit", stderr: "" };
+    }
+    return run(command, args, settings);
+  };
+  assert.throws(() => publishRelease(prepared.receipt, { ...options, runner: rejectCommit }), /invalid release commit/);
+});
+
+test("release rejects whitespace in new, already staged and committed files", (t) => {
+  const item = repositoryFixture();
+  t.after(() => rmSync(item.fixtureRoot, { recursive: true, force: true }));
+  const root = item.repository;
+  const options = {
+    root, releaseRoot: join(item.fixtureRoot, "releases"), targetBuilder,
+    runner: completeReleaseRunner(item).runner,
+    releaseGate: () => ({ commands: ["npm run release-check", "git diff --check"], result: "passed" }),
+  };
+  const head = git(root, "rev-parse", "HEAD");
+  const path = join(root, "new-file.txt");
+  writeFileSync(path, "invalid trailing space \n");
+  for (const staged of [false, true]) {
+    if (staged) git(root, "add", "new-file.txt");
+    const status = git(root, "status", "--porcelain");
+    const index = git(root, "write-tree");
+    assert.throws(() => completeRelease(options), /diff --cached --check.*failed/);
+    assert.equal(git(root, "rev-parse", "HEAD"), head);
+    assert.equal(git(root, "status", "--porcelain"), status);
+    assert.equal(git(root, "write-tree"), index);
+    assert.equal(readFileSync(path, "utf8"), "invalid trailing space \n");
+  }
+  git(root, "commit", "--quiet", "-m", "Whitespace in release commit");
+  assert.throws(() => prepareRelease(options), /diff-tree --check.*failed/);
 });

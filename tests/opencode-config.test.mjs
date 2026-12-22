@@ -31,6 +31,10 @@ function fixture(t) {
   writeFileSync(paths.config, original, { mode: 0o600 });
   const commandPath = join(paths.commands, "efficiency.md");
   writeFileSync(commandPath, previousCommand, { mode: 0o640 });
+  mkdirSync(join(paths.packageDir, ".opencode-plugin"), { recursive: true });
+  mkdirSync(join(paths.packageDir, "commands"));
+  writeFileSync(join(paths.packageDir, ".opencode-plugin/plugin.json"), JSON.stringify({ name: plugin }));
+  writeFileSync(join(paths.packageDir, "commands/efficiency.md"), previousCommand);
   const plan = planOpenCodeChanges({ home, plugin, env: {}, commandSources: [{ name: "efficiency.md", text: command }] });
   return { root, home, paths, original, commandPath, plan };
 }
@@ -73,6 +77,7 @@ test("OpenCode rollback reports a conflict instead of overwriting later config c
   writeFileSync(item.paths.config, foreign);
   assert.throws(() => rollbackOpenCodeChanges(applied, { home: item.home, plugin }), /changed concurrently/);
   assert.equal(readFileSync(item.paths.config, "utf8"), foreign);
+  assert.equal(readFileSync(item.commandPath, "utf8"), previousCommand);
   assertNoInstallBackups(item.root);
 });
 
@@ -102,9 +107,6 @@ test("OpenCode retains shared file permissions through deploy, rollback and unin
   assert.equal(mode(item.paths.config), 0o600);
   assert.equal(mode(item.commandPath), 0o640);
   applyOpenCodeChanges(item.plan, {});
-  mkdirSync(join(item.paths.packageDir, ".opencode-plugin"), { recursive: true });
-  mkdirSync(join(item.paths.packageDir, "commands"));
-  writeFileSync(join(item.paths.packageDir, ".opencode-plugin/plugin.json"), JSON.stringify({ name: plugin }));
   writeFileSync(join(item.paths.packageDir, "commands/efficiency.md"), command);
   uninstallOpenCodeDeployment({ home: item.home, plugin, env: {} });
   assert.equal(mode(item.paths.config), 0o600);
@@ -112,14 +114,11 @@ test("OpenCode retains shared file permissions through deploy, rollback and unin
   assertNoInstallBackups(item.root);
 });
 
-test("OpenCode recognizes a verified legacy command and preserves a command owned by someone else", (t) => {
+test("OpenCode updates an exact unmarked command and preserves a foreign command", (t) => {
   const item = fixture(t);
   const legacy = previousCommand.replace(/^<!-- .*:opencode-command -->\n\n/m, "");
   const foreign = command.replace(plugin + ":opencode-command", "example-addon:opencode-command");
   const packageCommands = join(item.paths.packageDir, "commands");
-  mkdirSync(join(item.paths.packageDir, ".opencode-plugin"), { recursive: true });
-  mkdirSync(packageCommands);
-  writeFileSync(join(item.paths.packageDir, ".opencode-plugin/plugin.json"), JSON.stringify({ name: plugin }));
   writeFileSync(join(packageCommands, "efficiency.md"), legacy);
   const plan = () => planOpenCodeChanges({
     home: item.home, plugin, env: {}, commandSources: [{ name: "efficiency.md", text: command }],
@@ -133,4 +132,15 @@ test("OpenCode recognizes a verified legacy command and preserves a command owne
   assert.throws(plan, /already exists/);
   uninstallOpenCodeDeployment({ home: item.home, plugin, env: {} });
   assert.equal(readFileSync(item.commandPath, "utf8"), foreign);
+});
+
+test("OpenCode keeps an edited command even if its generated header is intact", (t) => {
+  const item = fixture(t);
+  const edited = previousCommand + "Local instructions.\n";
+  writeFileSync(item.commandPath, edited);
+  assert.throws(() => planOpenCodeChanges({
+    home: item.home, plugin, env: {}, commandSources: [{ name: "efficiency.md", text: command }],
+  }), /already exists/);
+  uninstallOpenCodeDeployment({ home: item.home, plugin, env: {} });
+  assert.equal(readFileSync(item.commandPath, "utf8"), edited);
 });
