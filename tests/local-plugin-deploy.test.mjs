@@ -75,6 +75,34 @@ function fixture() {
   return { root, repository, home, marketplace };
 }
 
+test("a failed retirement blocks a false no-op until the previous command is cleared", (t) => {
+  const item = fixture();
+  t.after(() => rmSync(item.root, { recursive: true, force: true }));
+  const options = { ...metadata(item.repository), home: item.home, hosts: ["opencode"], env: {} };
+  const paths = deploymentPaths(item.home, plugin);
+  const source = join(item.repository, ".build", "plugins", "opencode", plugin, "commands", "optional.md");
+  const shared = join(paths.opencodeCommands, "optional.md");
+  writeFileSync(source, "original");
+  deployPreparedTargets(options);
+  rmSync(source);
+  assert.throws(() => deployPreparedTargets({ ...options, simulateFailure: "after-opencode-commands" }),
+    /simulated failure after OpenCode command update/);
+  assert.equal(existsSync(join(paths.opencode, "commands", "optional.md")), false);
+  assert.equal(readFileSync(shared, "utf8"), "original");
+  for (const dryRun of [true, false]) {
+    assert.throws(() => deployPreparedTargets({ ...options, dryRun }), /incomplete.*optional\.md.*move/i);
+  }
+  writeFileSync(shared, "user edit");
+  assert.throws(() => deployPreparedTargets(options), /incomplete.*optional\.md/i);
+  assert.equal(readFileSync(shared, "utf8"), "user edit");
+  rmSync(shared);
+  deployPreparedTargets(options);
+  assert.equal(deployPreparedTargets(options).no_op, true);
+  writeFileSync(source, "replacement");
+  deployPreparedTargets(options);
+  assert.equal(readFileSync(shared, "utf8"), "replacement");
+});
+
 test("OpenCode retires unchanged commands, preserves edits and allows later name reuse", (t) => {
   const item = fixture();
   t.after(() => rmSync(item.root, { recursive: true, force: true }));

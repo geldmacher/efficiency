@@ -23,7 +23,9 @@ import { marketplaceDocument, codexList, codexSourceInstallation, cacheState, in
 import {
   applyOpenCodeChanges,
   assertStandardOpenCodeConfig,
+  beginOpenCodeSwap,
   commandSourcesFromPackage,
+  finishOpenCodeRegistration,
   openCodePaths,
   planOpenCodeChanges,
   rollbackOpenCodeChanges,
@@ -459,7 +461,7 @@ export function deployPreparedTargets({
   if (dryRun) return plan;
   const codexCurrent = !selectedHosts.includes("codex") || (!marketplaceChanged && codexBefore.current);
   const opencodeCurrent = !selectedHosts.includes("opencode") || (!opencodePlan.config.change && !opencodePlan.commands.change);
-  if (changedHosts.length === 0 && codexCurrent && opencodeCurrent) return { ...plan, no_op: true };
+  if (changedHosts.length === 0 && codexCurrent && opencodeCurrent && !opencodePlan?.pending) return { ...plan, no_op: true };
 
   const staged = {};
   const swapped = [];
@@ -471,6 +473,7 @@ export function deployPreparedTargets({
     if (simulateFailure === "after-stage") throw new Error("simulated failure after stage");
     for (const host of changedHosts) {
       const destination = paths[host];
+      if (host === "opencode") beginOpenCodeSwap(opencodePlan);
       const previous = existingBundle(destination, { plugin, host });
       const entry = { host, destination, previousRemoved: false, placed: false };
       swapped.push(entry);
@@ -527,6 +530,7 @@ export function deployPreparedTargets({
         env,
       });
       if (verified.config.change || verified.commands.change) throw new Error("OpenCode registration failed post-deploy verification");
+      finishOpenCodeRegistration(opencodePlan);
     }
     return {
       ...plan,
