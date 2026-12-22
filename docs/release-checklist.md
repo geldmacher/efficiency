@@ -19,7 +19,7 @@ See [release validation](release-validation.md) for the mechanism and its failur
 
 ## Checks matched to the change
 
-- [ ] For installer or packaging changes, run `node --test tests/release-install.test.mjs tests/plugin-github-release.test.mjs`. Check preview, update, conflict handling and rollback in isolated profiles. Compare the installed content and preserved settings after each transition. Run `node --test tests/rtk-lifecycle.test.mjs` separately for RTK lifecycle changes.
+- [ ] For installer or packaging changes, run `node --test tests/release-install.test.mjs tests/plugin-github-release.test.mjs`. Check preview, update, conflict handling and downgrade rejection in isolated profiles. Compare the installed content and preserved settings after each transition. Run `node --test tests/rtk-lifecycle.test.mjs` separately for RTK lifecycle changes.
 - [ ] For instruction changes, inspect representative matching and non-matching requests and verify that each remaining loading path supplies its necessary constraints. A content review or text assertion does not prove model behavior or human comprehension.
 - [ ] Review the final changes for protected data, unexpected generated files, accidental public capability removal and obsolete references. Keep release receipts and recovery state outside cleanup.
 

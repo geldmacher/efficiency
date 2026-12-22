@@ -21,4 +21,4 @@ Operate only on the current repository. Never search for or deploy sibling plugi
 6. Report standard-target bundle generation separately from the selected native hosts, product and local versions, content hashes, destination paths, dirty provenance, applicable Codex cache verification, OpenCode registration, and whether hook trust needs manual review.
 7. After a real deployment, tell the user to reload Grok Build, or run Developer: Reload Window, start a new Codex task, and/or start a new OpenCode session for the hosts that changed. Do not claim live activation until those host-specific checks happen. Grok Build desktop still loads `.cursor-plugin/plugin.json` from `~/.cursor/plugins/local`.
 
-Stop on any manifest identity, path-boundary, symlink, validation, swap, rollback, Marketplace, or Codex cache error. Preserve the deploy command's verified/provisional distinction.
+Stop on any manifest identity, path-boundary, symlink, validation, swap, recovery, Marketplace, or Codex cache error. Preserve the deploy command's verified/provisional distinction.

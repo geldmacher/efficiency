@@ -46,7 +46,7 @@ export function fixtureRelease(root, version = "3.2.1", { full = false, extraFil
   const provenance = {
     schema: PROVENANCE_SCHEMA, kind: "github-release-provenance", plugin: PLUGIN_NAME, repository: EXPECTED_REPOSITORY,
     version, tag: `v${version}`, source: { clean: true, commit_sha: "a".repeat(40), tree_sha: "b".repeat(40) },
-    targets, release_gate: { command: "npm run release-check", result: "passed" },
+    targets, release_gate: { commands: ["npm run release-check", "git diff --check"], result: "passed" },
     release_notes_sha256: sha256(notes), published_assets: [...RELEASE_HOSTS.map((host) => assetName(host, version)), "RELEASE_NOTES.md", "provenance.json", "SHA256SUMS"],
   };
   rewriteEvidence(directory, provenance);

@@ -3,28 +3,11 @@ import { createHash } from "node:crypto";
 export const PLUGIN_NAME = "geldmacher-efficiency";
 export const EXPECTED_REPOSITORY = "geldmacher/efficiency";
 export const RELEASE_HOSTS = Object.freeze(["cursor", "codex", "opencode"]);
-export const PROVENANCE_SCHEMA = 2;
-const PROVENANCE_HOSTS = Object.freeze({
-  1: Object.freeze(["cursor", "codex"]),
-  2: RELEASE_HOSTS,
-});
+export const PROVENANCE_SCHEMA = 3;
 
 export function provenanceHosts(provenance) {
-  const hosts = PROVENANCE_HOSTS[provenance?.schema];
-  if (!hosts) throw new Error(unsupportedProvenanceSchemaError(provenance?.schema));
-  return hosts;
-}
-
-export function supportedProvenanceSchema(schema) {
-  return Number.isInteger(schema) && Object.hasOwn(PROVENANCE_HOSTS, schema);
-}
-
-export function unsupportedProvenanceSchemaError(schema) {
-  const label = Number.isInteger(schema) ? String(schema) : "unrecognized";
-  return [
-    `provenance.json schema ${label} is unsupported (supported schemas: 1, 2).`,
-    "Use the Geldmacher Marketplace or the release installer in docs/installation.md.",
-  ].join(" ");
+  if (provenance?.schema !== PROVENANCE_SCHEMA) throw new Error("Unsupported provenance.json schema (expected 3)");
+  return RELEASE_HOSTS;
 }
 
 export function publishedAssetNames(version, hosts = RELEASE_HOSTS) {
@@ -94,7 +77,6 @@ export function shaField(value, label, lengths = [64]) {
 
 export function validateProvenance(provenance) {
   if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)) throw new Error("provenance.json must be an object");
-  if (!supportedProvenanceSchema(provenance.schema)) throw new Error(unsupportedProvenanceSchemaError(provenance.schema));
   exactKeys(provenance, [
     "kind", "plugin", "published_assets", "receipt_sha256", "release_gate", "release_notes_sha256",
     "repository", "schema", "source", "tag", "targets", "version",
@@ -110,9 +92,9 @@ export function validateProvenance(provenance) {
   if (provenance.source.clean !== true) throw new Error("provenance source must be clean");
   shaField(provenance.source.commit_sha, "provenance commit", [40, 64]);
   shaField(provenance.source.tree_sha, "provenance tree", [40, 64]);
-  exactKeys(provenance.release_gate, ["command", "result"], "provenance release gate");
-  if (provenance.release_gate.command !== "npm run release-check" || provenance.release_gate.result !== "passed") {
-    throw new Error("provenance release gate must record a passed npm run release-check");
+  exactKeys(provenance.release_gate, ["commands", "result"], "provenance release gate");
+  if (JSON.stringify(provenance.release_gate.commands) !== JSON.stringify(["npm run release-check", "git diff --check"]) || provenance.release_gate.result !== "passed") {
+    throw new Error("provenance release gate must record both passed checks");
   }
   shaField(provenance.release_notes_sha256, "release notes hash");
   shaField(provenance.receipt_sha256, "release receipt");

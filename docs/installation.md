@@ -8,17 +8,21 @@ Use the [Geldmacher Marketplace](https://github.com/geldmacher/marketplace) by d
 - **Grok Build** — With GitHub connected, open **Customize → Marketplace → Add Marketplace → Import from GitHub**, enter `https://github.com/geldmacher/marketplace` and select `geldmacher-efficiency`. Refresh the source for updates and check Customize.
 - **OpenCode** — Run `opencode plugin add 'github:geldmacher/marketplace#main::path:opencode/geldmacher-efficiency'`. Use `opencode plugin update 'github:geldmacher/marketplace#main::path:opencode/geldmacher-efficiency'` for updates. Check `opencode plugin list`.
 
-Start a fresh session and confirm the selected source, version and `efficiency` skill. Keep using native updates for this source. For recovery, verify the earlier catalog revision and use the host's supported source controls if available. A catalog restore is not a native per-plugin rollback.
+Start a fresh session and confirm the selected source, version and `efficiency` skill. Keep using native updates for this source.
 
 ## Upgrading from older installs
 
-Keep one active copy. Verify the source change in the host before continuing. Preserve unrelated plugins, shared configuration, hook trust and local edits.
+Existing Marketplace installations use the native update above. For a direct installation made with a previous installer, perform a **one-time clean reinstall**. Older installers, earlier receipts, and downgrades are unsupported. Stop if ownership is unclear, the host still lists a competing source, or only part of an installation remains. Inspect both paths in the diagnostic before proceeding.
 
-- **Codex** — Use `codex plugin list --json` to identify the installed ID. Remove just that registration with `codex plugin remove geldmacher-efficiency@<marketplace>` using the actual marketplace name. Disabling it leaves the registration in place. Confirm the old ID is absent before switching in either direction.
-- **Grok Build** — Disable the competing local import or Marketplace copy in Customize.
-- **OpenCode** — Before switching to the Marketplace, unregister only this plugin's local skills path and owned commands. Before a direct installation, remove its Marketplace registration. Stop if ownership is unclear.
+1. Identify the active version and source. Save your changes outside the plugin load path. Keep unrelated entries, settings and hook trust.
+2. Remove only this plugin's registration for the relevant host.
+   - **Codex** — Inspect `codex plugin list --json`. Use `codex plugin remove <exact-id>` with the listed ID. Remove just the matching local source from `~/.agents/plugins/marketplace.json`. Leave host caches alone. The local folder is `~/.codex/plugins/geldmacher-efficiency`.
+   - **Grok Build** — Disable the local import in Customize. The local folder is `~/.cursor/plugins/local/geldmacher-efficiency`.
+   - **OpenCode** — Unregister only `~/.config/opencode/geldmacher-efficiency/skills` in `opencode.json` and remove only commands you verified belong to this plugin. Keep JSONC and other commands intact. The local folder is `~/.config/opencode/geldmacher-efficiency`.
+3. Move that plugin folder and its sibling `.geldmacher-efficiency.release` outside the load path. Inspect any missing or unexpected files before continuing. Confirm the old source is inactive.
+4. Install once from the Marketplace or use the current trusted checkout below. Start a fresh session and confirm a single active source, version and skill.
 
-If `.geldmacher-efficiency.release` exists beside a missing direct installation, stop and inspect the interrupted state. Keep the evidence for recovery. Never merge versions or edit a host cache by hand.
+When switching from the Marketplace to direct releases, first remove this plugin's registration in Codex or OpenCode, or disable its Marketplace copy in Grok Build Customize. Merely disabling a Codex entry leaves it registered.
 
 ## Before you start
 
@@ -39,15 +43,7 @@ npm run install:release -- --host cursor --release-dir "$release_dir" --archive-
 
 Add `--confirm-local-source` only when the preview requires it. Disable competing copies in Grok Build Customize. If the Codex CLI is unavailable, confirm in Plugins Directory that the competing registration has been removed. For OpenCode and Codex with the CLI, omit that flag. If the files change, preview them again.
 
-For Efficiency 3.6.0 through 3.10.0, use this same current checkout. The installer bundled in these versions cannot read new receipts. If the current installer cannot verify the old installation, stop and inspect the existing files before authorizing a replacement.
-
-### Recover incomplete release evidence
-
-Some older installers retained only the ZIP, `SHA256SUMS` and `provenance.json`. If preview reports incomplete evidence, keep those files in place. Follow the rollback download steps below for the **currently installed tag and host**. Using the current checkout, preview that exact release and check `evidence_to_restore`. Apply the same verified directory and hash with the usual source checks. This fills only missing `RELEASE_NOTES.md` or `provenance.schema1.json` files. Existing evidence and plugin files must match exactly. If anything differs, stop and inspect it. After recovery, preview the desired update again.
-
-## Roll back a direct installation
-
-Choose a single older tag from [GitHub Releases](https://github.com/geldmacher/efficiency/releases). Put `geldmacher-efficiency-<host>-v<version>.zip`, `SHA256SUMS`, `provenance.json`, `RELEASE_NOTES.md` and any additional provenance file listed in the checksums in one new directory. Leave the ZIP intact. Use the same preview and apply commands with that directory. Confirm the exact version, path and hash before adding `--replace-existing` to the apply command. A failed verification means stop and keep the existing installation.
+The installer requires a complete schema 3 release. It verifies the archive, checksums, provenance and release notes. Updates require an intact installation and matching evidence. After a failed write, inspect the reported paths and retry the current release. If verification fails, follow the clean reinstall steps above.
 
 ## Finish installation
 
@@ -89,6 +85,7 @@ verify_release_file() {
 
 verify_release_file "$archive" || exit 1
 verify_release_file "provenance.json" || exit 1
+verify_release_file "RELEASE_NOTES.md" || exit 1
 ```
 
 ## Optional Codex response guidance

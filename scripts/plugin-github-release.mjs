@@ -337,8 +337,7 @@ function checkReleaseCommit(root, runner, commit) {
 function defaultReleaseGate(root, runner) {
   runChecked(runner, "npm", ["run", "release-check"], { cwd: root }, "npm run release-check");
   runChecked(runner, "git", ["diff", "--check"], { cwd: root }, "git diff --check");
-  // Existing installed readers require the singular command field.
-  return { command: "npm run release-check", result: "passed" };
+  return { commands: ["npm run release-check", "git diff --check"], result: "passed" };
 }
 
 export function verifyPreparedRelease(directory, expectedReceipt) {
@@ -452,10 +451,7 @@ export function prepareRelease({
         tree_sha: source.tree,
         clean: true,
       },
-      release_gate: {
-        command: gate.command ?? "npm run release-check",
-        result: "passed",
-      },
+      release_gate: gate,
       release_notes_sha256: fileSha256(join(staged, "RELEASE_NOTES.md")),
       targets,
       published_assets: publishedAssetNames(source.version, RELEASE_HOSTS),
@@ -1025,7 +1021,7 @@ export function completeRelease({
     releaseRoot,
     runner,
     targetBuilder,
-    releaseGate: () => ({ command: gate.command ?? "npm run release-check", result: "passed" }),
+    releaseGate: () => gate,
   });
   source = sourceState(resolvedRoot, runner, { requireClean: true, requireReleaseCut: true });
   assertSourceBinding(source, prepared.provenance, "prepared release differs from the release commit");

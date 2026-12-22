@@ -120,7 +120,7 @@ test("rollback preserves a concurrent marketplace edit and reports incomplete re
       assert.equal(error.result.previous_install_retained, false);
       assert.equal(error.result.native_installation, "unverified_after_failure");
       assert.match(error.result.recovery_errors[0], /Concurrent marketplace change preserved/);
-      assert.match(error.result.next_step, /older GitHub release/);
+      assert.match(error.result.next_step, /current GitHub release/);
       return true;
     });
     assert.equal(readFileSync(item.marketplace, "utf8"), concurrent);
@@ -334,7 +334,7 @@ test("a failure after both swaps leaves the new targets and restores Marketplace
       assert.equal(error.result.previous_install_retained, false);
       assert.equal(error.result.previous_plugin_removed, true);
       assert.equal(error.result.native_installation, "unverified_after_failure");
-      assert.match(error.result.next_step, /older GitHub release/);
+      assert.match(error.result.next_step, /current GitHub release/);
       return true;
     });
     assert.notEqual(readFileSync(join(paths.cursor, ".local-deploy.json"), "utf8"), oldCursor);

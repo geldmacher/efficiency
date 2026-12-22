@@ -562,7 +562,7 @@ export function deployPreparedTargets({
       recovery_errors: recoveryErrors,
       native_installation: nativeAttempted ? "unverified_after_failure" : "not_changed",
       next_step: directoryChanged
-        ? `Plugin directories were replaced and the previous copies were not retained. Reinstall an older GitHub release to recover the previous plugin.${nativeAttempted ? " Native installation is unverified; do not delete Codex caches manually." : ""}`
+        ? `Plugin directories were replaced and the previous copies were not retained. Reinstall the current GitHub release after inspecting the reported paths.${nativeAttempted ? " Native installation is unverified; do not delete Codex caches manually." : ""}`
         : "The previous installation was left in place. Resolve the reported conflict before retrying.",
     } });
   } finally {
