@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 6.2.2
+
 ### Changed
 
 - Slim built plugin targets by excluding non-runtime repository documentation (`CHANGELOG.md`, `docs/usage.md`, and `README.md`) from all targets and unreferenced `assets/logo.svg` from targets whose manifests do not declare a logo (`opencode`, `agent-plugins`), while preserving `LICENSE`, `docs/installation.md` (linked by `efficiency-install-release`), and manifest-referenced `assets/logo.svg` in Grok Build (`cursor`) and Codex.
