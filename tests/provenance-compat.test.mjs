@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { fixtureRelease } from "./helpers/release-install-fixture.mjs";
-import { downloadLatest, verifyRelease } from "../skills/efficiency-install-release/scripts/install-release.mjs";
+import { downloadLatest, installRelease, verifyRelease } from "../skills/efficiency-install-release/scripts/install-release.mjs";
 import { assetName, canonicalJson, receiptForProvenance, SCHEMA1_PROVENANCE_NAME, sha256 } from "../skills/efficiency-install-release/scripts/release-format.mjs";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
@@ -174,4 +174,53 @@ test("latest download keeps the historical three-file set and also fetches a pub
   assert.ok(urls.some((url) => url.endsWith(`/${SCHEMA1_PROVENANCE_NAME}`)));
   assert.deepEqual(readdirSync(directory).sort(), [...optional].sort());
 
+});
+
+test("recover a three-file v4.0.3 install using only the verified original release before updating", async (t) => {
+  const temp = workspace(t);
+  const old = await loadTagInstaller(t, "v4.0.3");
+  const { directory } = fixtureRelease(join(temp, "stock"), "6.2.3");
+  attachSchema1(directory);
+  const prefix = "https://github.com/geldmacher/efficiency/releases/download/v6.2.3/";
+  const metadata = {
+    tag_name: "v6.2.3", draft: false, prerelease: false,
+    assets: readdirSync(directory).map((name) => ({ name, browser_download_url: prefix + name })),
+  };
+  const fetcher = async (url) => new Response(url.endsWith("/latest") ? JSON.stringify(metadata)
+    : readFileSync(join(directory, url.slice(prefix.length))));
+  const home = join(temp, "home");
+  const download = join(temp, "download");
+  mkdirSync(home);
+  mkdirSync(download);
+  const previous = await old.downloadLatest(download, "cursor", fetcher);
+  const { destination } = old.installRelease(previous, { home });
+  const retained = join(dirname(destination), ".geldmacher-efficiency.release");
+  const original = [previous.archive, "SHA256SUMS", "provenance.json"].sort();
+  assert.deepEqual(readdirSync(retained).sort(), original);
+  const next = verifyRelease(fixtureRelease(join(temp, "update"), "6.2.4").directory, "cursor");
+  const preview = { home, dryRun: true };
+  const apply = (release, extra = {}) => installRelease(release, {
+    home, confirmLocalSource: true, archiveSha256: release.provenance.targets.cursor.archive_sha256, ...extra,
+  });
+  assert.throws(() => installRelease(next, preview), /Incomplete retained evidence.*reapply.*6\.2\.3/);
+  assert.throws(() => apply(next, { replaceExisting: true }), /Incomplete retained evidence/);
+  const full = verifyRelease(directory, "cursor");
+  assert.deepEqual(installRelease(full, preview).evidence_to_restore, ["RELEASE_NOTES.md", SCHEMA1_PROVENANCE_NAME]);
+  assert.deepEqual(readdirSync(retained).sort(), original);
+  const receipt = join(retained, "provenance.json");
+  const bytes = readFileSync(receipt);
+  writeFileSync(receipt, "changed");
+  assert.throws(() => apply(full), /Retained provenance.json differs/);
+  assert.equal(readFileSync(receipt, "utf8"), "changed");
+  assert.deepEqual(readdirSync(retained).sort(), original);
+  writeFileSync(receipt, bytes);
+  assert.equal(apply(full).no_op, false);
+  for (const name of original) assert.deepEqual(readFileSync(join(retained, name)), readFileSync(join(download, name)));
+  assert.equal(verifyRelease(retained, "cursor").provenance.version, "6.2.3");
+  assert.equal(apply(full).no_op, true);
+  assert.equal(installRelease(next, preview).replacement_requires_approval, null);
+  assert.equal(apply(next).version, "6.2.4");
+  assert.match(installRelease(full, preview).replacement_requires_approval, /newer/);
+  assert.equal(apply(full, { replaceExisting: true }).version, "6.2.3");
+  assert.equal(apply(next).version, "6.2.4");
 });
