@@ -40,6 +40,8 @@ test("packages contain only runtime-needed documentation, manifest-referenced ar
     const source = join(temporary, "source");
     copyPluginSource(source);
     writeFileSync(join(source, "docs", "future-guide.md"), "Additional documentation sentinel\n");
+    const testPath = "skills/rtk-setup/scripts/lifecycle.test.mjs";
+    writeFileSync(join(source, testPath), "throw new Error('test only');\n");
     const built = buildPluginTargets(join(temporary, "targets"), source);
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       const snapshot = directorySnapshot(built[target].path);
@@ -61,6 +63,13 @@ test("packages contain only runtime-needed documentation, manifest-referenced ar
         target === "cursor" || target === "codex");
       assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
+      assert.equal(Object.hasOwn(snapshot, testPath), false, target);
+      for (const leaked of [testPath, "README.md", "CHANGELOG.md", "docs/usage.md"]) {
+        const path = join(built[target].path, leaked);
+        writeFileSync(path, "unexpected file\n");
+        assert.throws(() => validateBuiltTarget(built[target].path, target, built.version), /leaked non-runtime file/);
+        rmSync(path);
+      }
     }
   } finally { rmSync(temporary, { recursive: true, force: true }); }
 });
@@ -77,6 +86,11 @@ function directorySnapshot(directory, prefix = "", includeDirectories = false) {
     else snapshot[relativePath] = readFileSync(path);
   }
   return snapshot;
+}
+
+function runtimeFiles(directory) {
+  return Object.fromEntries(Object.entries(directorySnapshot(directory))
+    .filter(([path]) => !/\.test\.[^.]+$/.test(basename(path))));
 }
 
 test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles", () => {
@@ -127,6 +141,8 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
       assert.equal(existsSync(join(first.codex.path, "skills", name, "SKILL.md")), true);
 
       const portableSnapshot = directorySnapshot(join(first["agent-plugins"].path, "skills", name));
+      const runtime = runtimeFiles(join(defaultRoot, "skills", name));
+      assert.deepEqual(portableSnapshot, withoutInvocationFlag(runtime), `${name} differs from repository source`);
       const cursorSnapshot = directorySnapshot(join(first.cursor.path, "skills", name));
       const { "agents/openai.yaml": codexMetadata, ...codexSnapshot } = directorySnapshot(join(first.codex.path, "skills", name));
       assert.ok(codexMetadata, `${name} Codex display metadata is missing`);
@@ -175,7 +191,10 @@ test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles"
     assert.equal(existsSync(join(first.cursor.path, "plugin.json")), false);
     assert.equal(existsSync(join(first.codex.path, "plugin.json")), false);
     assert.equal(existsSync(join(first.cursor.path, "skills", "response-simplicity-setup")), false);
-    assert.equal(existsSync(join(first.codex.path, "skills", "response-simplicity-setup", "SKILL.md")), true);
+    const adapter = "skills/response-simplicity-setup";
+    const { "agents/openai.yaml": metadata, ...setup } = directorySnapshot(join(first.codex.path, adapter));
+    assert.ok(metadata);
+    assert.deepEqual(setup, runtimeFiles(join(defaultRoot, "adapters/codex", adapter)));
     assert.deepEqual(readdirSync(join(first.codex.path, ".codex-plugin")), ["plugin.json"]);
     assert.equal(existsSync(join(first.codex.path, "commands")), false);
     assert.equal(existsSync(join(first.cursor.path, "AGENTS.md")), false);

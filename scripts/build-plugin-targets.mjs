@@ -122,6 +122,12 @@ function validateOutputRoot(outputRoot, sourceRoot) {
   return output;
 }
 
+const repositoryOnly = new Set(["README.md", "CHANGELOG.md", "docs/usage.md"]);
+function isRepositoryOnly(path) {
+  const name = path.split(sep).join("/");
+  return repositoryOnly.has(name) || /(?:^|\/)[^/]+\.test\.[^./]+$/.test(name);
+}
+
 function copyRegular(source, destination, projectRoot) {
   const stat = lstatSync(source);
   if (stat.isSymbolicLink()) throw new Error(`target source may not be a symlink: ${relative(projectRoot, source)}`);
@@ -131,6 +137,7 @@ function copyRegular(source, destination, projectRoot) {
     return;
   }
   if (!stat.isFile()) throw new Error(`target source must be a regular file: ${relative(projectRoot, source)}`);
+  if (isRepositoryOnly(relative(projectRoot, source))) return;
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, readFileSync(source), { mode: stat.mode & 0o777 });
   chmodSync(destination, stat.mode & 0o777);
@@ -267,7 +274,10 @@ export function validateBuiltTarget(destination, target, version) {
   if (linkFailures.length > 0) {
     throw new Error(`${target} target Markdown links are invalid:\n- ${linkFailures.join("\n- ")}`);
   }
-  files(destination);
+  for (const file of files(destination)) {
+    const path = relative(destination, file);
+    if (isRepositoryOnly(path)) throw new Error(`${target} target leaked non-runtime file: ${path}`);
+  }
 }
 
 const invocationFlag = /^disable-model-invocation:\s*true$/m;
