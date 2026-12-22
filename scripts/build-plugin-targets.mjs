@@ -36,14 +36,14 @@ const codexAdapterSource = `adapters/codex/skills/${codexAdapterSkill}`;
 const responseGuidanceRelative = `skills/${codexAdapterSkill}/references/response-simplicity.md`;
 const persistentOutput = join(defaultRoot, ".build", "plugins");
 const commonFiles = [
-  "assets/logo.svg", "CHANGELOG.md", "LICENSE",
-  "docs/installation.md", "docs/usage.md",
+  "LICENSE",
+  "docs/installation.md",
   ...portableSkills.map((name) => `skills/${name}`),
 ];
 const allowed = {
-  "agent-plugins": ["plugin.json", "schemas/agent-plugins", "README.md", ...commonFiles],
-  cursor: [".cursor-plugin", "agents", "rules", "README.md", ...commonFiles],
-  codex: [".codex-plugin", "README.md", ...commonFiles],
+  "agent-plugins": ["plugin.json", "schemas/agent-plugins", ...commonFiles],
+  cursor: [".cursor-plugin", "agents", "assets/logo.svg", "rules", ...commonFiles],
+  codex: [".codex-plugin", "assets/logo.svg", ...commonFiles],
   opencode: commonFiles,
 };
 const developmentRoots = [".agents", ".build", ".cursor", ".git", "adapters", "node_modules", "targets", "test", "tests"];
@@ -144,22 +144,14 @@ function copyAllowed(projectRoot, destination, item) {
   copyRegular(source, output, projectRoot);
 }
 
-function copyMapped(projectRoot, destination, sourceItem, destinationItem, transform = null) {
+function copyMapped(projectRoot, destination, sourceItem, destinationItem) {
   const source = resolve(projectRoot, sourceItem);
   const output = resolve(destination, destinationItem);
   if (!inside(projectRoot, source) || !inside(destination, output)) {
     throw new Error(`mapped target path escapes its root: ${sourceItem} -> ${destinationItem}`);
   }
   if (!existsSync(source)) throw new Error(`mapped target source is missing: ${sourceItem}`);
-  if (!transform) {
-    copyRegular(source, output, projectRoot);
-    return;
-  }
-  const stat = lstatSync(source);
-  if (stat.isSymbolicLink() || !stat.isFile()) throw new Error(`mapped target source must be a regular file: ${sourceItem}`);
-  mkdirSync(dirname(output), { recursive: true });
-  writeFileSync(output, transform(readFileSync(source, "utf8")), { mode: stat.mode & 0o777 });
-  chmodSync(output, stat.mode & 0o777);
+  copyRegular(source, output, projectRoot);
 }
 
 function skillDescription(file) {
@@ -333,7 +325,6 @@ export function buildPluginTargets(outputRoot, sourceRoot = defaultRoot) {
     }
     if (target === "opencode") {
       copyMapped(projectRoot, destination, "targets/opencode/.opencode-plugin", ".opencode-plugin");
-      copyMapped(projectRoot, destination, "targets/opencode/README.md", "README.md", (text) => text.replaceAll("../../docs/", "docs/").replaceAll("../../skills/", "skills/"));
       for (const name of openCodePortableSkills) {
         const output = resolve(destination, "commands", `${name}.md`);
         mkdirSync(dirname(output), { recursive: true });

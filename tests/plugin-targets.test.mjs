@@ -34,7 +34,7 @@ function copyPluginSource(destination) {
   });
 }
 
-test("packages contain only user documentation, required artwork and target schemas", () => {
+test("packages contain only runtime-needed documentation, manifest-referenced artwork and target schemas", () => {
   const temporary = mkdtempSync(join(tmpdir(), "efficiency-doc-boundary-"));
   try {
     const source = join(temporary, "source");
@@ -44,9 +44,16 @@ test("packages contain only user documentation, required artwork and target sche
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       const snapshot = directorySnapshot(built[target].path);
       assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("docs/")).sort(), [
-        "docs/installation.md", "docs/usage.md",
+        "docs/installation.md",
       ]);
-      assert.deepEqual(Object.keys(snapshot).filter((path) => path.startsWith("assets/")), ["assets/logo.svg"]);
+      assert.equal(Object.hasOwn(snapshot, "LICENSE"), true);
+      for (const excluded of ["README.md", "CHANGELOG.md", "docs/usage.md", "docs/future-guide.md"]) {
+        assert.equal(Object.hasOwn(snapshot, excluded), false, `${target} must exclude non-runtime file: ${excluded}`);
+      }
+      assert.deepEqual(
+        Object.keys(snapshot).filter((path) => path.startsWith("assets/")),
+        target === "cursor" || target === "codex" ? ["assets/logo.svg"] : [],
+      );
       assert.equal(Object.keys(snapshot).some((path) => path.startsWith("schemas/")), target === "agent-plugins");
       assert.equal(Object.hasOwn(snapshot, "skills/efficiency-install-release/SKILL.md"), true);
       assert.equal(Object.hasOwn(snapshot, "skills/install-new-release-from-repo/SKILL.md"), false);
