@@ -499,6 +499,9 @@ test("failed OpenCode deploy restores the shared config from memory and creates 
     mkdirSync(paths.opencodeCommands, { recursive: true });
     const foreignCommand = "workflow command\n";
     const previousCommand = openCodeCommand("efficiency", "Previous command.");
+    json(join(paths.opencode, ".opencode-plugin", "plugin.json"), { name: plugin, version: baseVersion });
+    mkdirSync(join(paths.opencode, "commands"));
+    writeFileSync(join(paths.opencode, "commands", "efficiency.md"), previousCommand);
     writeFileSync(join(paths.opencodeCommands, "plan-work.md"), foreignCommand);
     writeFileSync(join(paths.opencodeCommands, "efficiency.md"), previousCommand);
     const original = `${JSON.stringify({ model: "keep", skills: ["./workflow/skills"] }, null, 2)}\n`;
@@ -510,7 +513,11 @@ test("failed OpenCode deploy restores the shared config from memory and creates 
       env,
       deployedAt: "2026-08-10T12:00:00.000Z",
       simulateFailure: "after-opencode-commands",
-    }), /local plugin deployment stopped/);
+    }), (error) => {
+      assert.match(error.message, /local plugin deployment stopped/);
+      assert.match(error.result.error, /simulated failure after OpenCode command update/);
+      return true;
+    });
     assert.equal(readFileSync(paths.opencodeConfig, "utf8"), original);
     assert.equal(readFileSync(join(paths.opencodeCommands, "efficiency.md"), "utf8"), previousCommand);
     assert.equal(readFileSync(join(paths.opencodeCommands, "plan-work.md"), "utf8"), foreignCommand);

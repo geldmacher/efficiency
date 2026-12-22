@@ -49,7 +49,7 @@ function writeJson(path, value) {
 
 function walk(directory, base = directory) {
   const result = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     const relativePath = slash(relative(base, path));
     const stat = lstatSync(path);

@@ -125,11 +125,7 @@ export function openCodeCommand(name, description) {
 }
 
 function isOwnOpenCodeCommand(name, bytes, home, packageRoot, installedNames) {
-  const text = bytes.toString("utf8");
-  const headerEnd = text.indexOf("\n---\n", 4);
-  if (text.startsWith("---\n") && headerEnd !== -1
-    && text.startsWith(`\n---\n\n${commandOwner}\n\n`, headerEnd)) return true;
-  // Older packages have no marker. An exact match to an installed command proves ownership.
+  // A generated header survives user edits. Only the installed bytes prove ownership.
   if (!installedNames.includes(name)) return false;
   const installed = readSharedFile(home, join(packageRoot, "commands", name)).bytes;
   return installed !== null && installed.equals(bytes);
@@ -259,14 +255,14 @@ export function planOpenCodeChanges({ home, plugin, commandSources, env = proces
   const files = commandSources.map((source) => {
     const destination = join(paths.commands, source.name);
     const { bytes: currentBytes, mode } = readSharedFile(home, destination);
-    const current = currentBytes === null ? null : currentBytes.toString("utf8");
-    if (current !== null && current !== source.text) {
+    const change = currentBytes === null || !currentBytes.equals(Buffer.from(source.text));
+    if (currentBytes !== null && change) {
       installedNames ??= ownedOpenCodeCommands(paths.packageDir, plugin).names;
       if (!isOwnOpenCodeCommand(source.name, currentBytes, home, paths.packageDir, installedNames)) {
         throw new Error(`OpenCode command ${source.name} already exists and is not an Efficiency command`);
       }
     }
-    return { name: source.name, destination, source: source.text, currentBytes, mode, change: current !== source.text };
+    return { name: source.name, destination, source: source.text, currentBytes, mode, change };
   });
   return {
     home,

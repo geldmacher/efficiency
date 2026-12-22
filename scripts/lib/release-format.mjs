@@ -23,20 +23,7 @@ export function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export function contentSummary(entries) {
-  const sorted = [...entries].sort((a, b) => {
-    const left = a.relativePath.split("/");
-    const right = b.relativePath.split("/");
-    for (let i = 0; i < Math.min(left.length, right.length); i++) {
-      const order = left[i].localeCompare(right[i]);
-      if (order) return order;
-    }
-    return left.length - right.length;
-  });
-  const digest = createHash("sha256");
-  for (const entry of sorted) digest.update(`${entry.relativePath}\0${entry.mode.toString(8).padStart(3, "0")}\0${sha256(entry.bytes)}\n`);
-  return { content_sha256: digest.digest("hex"), file_count: entries.length };
-}
+export { contentSummary } from "../../skills/efficiency-install-release/scripts/release-format.mjs";
 
 function canonicalValue(value) {
   if (Array.isArray(value)) return value.map(canonicalValue);
