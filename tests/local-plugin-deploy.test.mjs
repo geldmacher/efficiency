@@ -75,6 +75,36 @@ function fixture() {
   return { root, repository, home, marketplace };
 }
 
+test("OpenCode retires unchanged commands, preserves edits and allows later name reuse", (t) => {
+  const item = fixture();
+  t.after(() => rmSync(item.root, { recursive: true, force: true }));
+  const options = { ...metadata(item.repository), home: item.home, hosts: ["opencode"], env: {} };
+  const paths = deploymentPaths(item.home, plugin);
+  const source = join(item.repository, ".build", "plugins", "opencode", plugin, "commands", "optional.md");
+  const shared = join(paths.opencodeCommands, "optional.md");
+  const installed = join(paths.opencode, "commands", "optional.md");
+  writeFileSync(source, "original");
+  deployPreparedTargets(options);
+  rmSync(source);
+  writeFileSync(shared, "original with user edits");
+  for (const dryRun of [true, false]) {
+    assert.throws(() => deployPreparedTargets({ ...options, dryRun }), /OpenCode command optional\.md/);
+    assert.equal(readFileSync(shared, "utf8"), "original with user edits");
+    assert.equal(readFileSync(installed, "utf8"), "original");
+  }
+  writeFileSync(shared, "original");
+  assert.equal(deployPreparedTargets({ ...options, dryRun: true }).opencode.command_change, true);
+  assert.equal(readFileSync(shared, "utf8"), "original");
+  deployPreparedTargets(options);
+  assert.equal(existsSync(shared), false);
+  assert.equal(deployPreparedTargets(options).no_op, true);
+  writeFileSync(source, "replacement");
+  deployPreparedTargets(options);
+  assert.equal(readFileSync(shared, "utf8"), "replacement");
+  uninstallOpenCodeDeployment(options);
+  assert.equal(existsSync(shared), false);
+});
+
 function metadata(root) {
   return {
     root,
@@ -483,7 +513,7 @@ test("OpenCode deploy preserves JSONC and refuses an unrelated command", () => {
       ...metadata(item.repository),
       home: item.home,
       hosts: ["opencode"],
-    }), /not an Efficiency command/);
+    }), /OpenCode command efficiency\.md already exists and does not belong to geldmacher-efficiency/);
     assert.equal(readFileSync(paths.opencodeConfigComments, "utf8"), jsonc);
     assert.equal(existsSync(paths.opencodeConfig), false);
     assert.equal(existsSync(paths.opencode), false);
