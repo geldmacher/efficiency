@@ -40,8 +40,12 @@ test("packages contain only runtime-needed documentation, manifest-referenced ar
     const source = join(temporary, "source");
     copyPluginSource(source);
     writeFileSync(join(source, "docs", "future-guide.md"), "Additional documentation sentinel\n");
-    const testPath = "skills/rtk-setup/scripts/lifecycle.test.mjs";
-    writeFileSync(join(source, testPath), "throw new Error('test only');\n");
+    const scripts = "skills/rtk-setup/scripts";
+    const testPaths = ["lifecycle.test.mjs", "lifecycle.test.integration.mjs", "lifecycle.test.mjs.snap", "lifecycle.test.js.map"]
+      .map((name) => join(scripts, name));
+    for (const path of testPaths) writeFileSync(join(source, path), "throw new Error('test only');\n");
+    const runtime = join(scripts, "lifecycle.test-helper.mjs");
+    writeFileSync(join(source, runtime), "export {};\n");
     const built = buildPluginTargets(join(temporary, "targets"), source);
     for (const target of ["agent-plugins", "cursor", "codex", "opencode"]) {
       const snapshot = directorySnapshot(built[target].path);
@@ -63,8 +67,9 @@ test("packages contain only runtime-needed documentation, manifest-referenced ar
         target === "cursor" || target === "codex");
       assert.equal(Object.hasOwn(snapshot, ".cursor-plugin/marketplace.json"), false);
       assert.deepEqual(checkLinks(built[target].path), []);
-      assert.equal(Object.hasOwn(snapshot, testPath), false, target);
-      for (const leaked of [testPath, "README.md", "CHANGELOG.md", "docs/usage.md"]) {
+      assert.deepEqual(snapshot[runtime], readFileSync(join(source, runtime)), target);
+      for (const leaked of [...testPaths, "README.md", "CHANGELOG.md", "docs/usage.md"]) {
+        assert.equal(Object.hasOwn(snapshot, leaked), false, `${target} must exclude ${leaked}`);
         const path = join(built[target].path, leaked);
         writeFileSync(path, "unexpected file\n");
         assert.throws(() => validateBuiltTarget(built[target].path, target, built.version), /leaked non-runtime file/);
@@ -90,7 +95,7 @@ function directorySnapshot(directory, prefix = "", includeDirectories = false) {
 
 function runtimeFiles(directory) {
   return Object.fromEntries(Object.entries(directorySnapshot(directory))
-    .filter(([path]) => !/\.test\.[^.]+$/.test(basename(path))));
+    .filter(([path]) => !/\.test\./.test(basename(path))));
 }
 
 test("deterministic allowlists isolate Agent Plugins, Cursor, and Codex bundles", () => {

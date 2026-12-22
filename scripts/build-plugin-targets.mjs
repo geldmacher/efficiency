@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { checkLinks } from "./check-links.mjs";
@@ -125,7 +125,7 @@ function validateOutputRoot(outputRoot, sourceRoot) {
 const repositoryOnly = new Set(["README.md", "CHANGELOG.md", "docs/usage.md"]);
 function isRepositoryOnly(path) {
   const name = path.split(sep).join("/");
-  return repositoryOnly.has(name) || /(?:^|\/)[^/]+\.test\.[^./]+$/.test(name);
+  return repositoryOnly.has(name) || basename(name).includes(".test.");
 }
 
 function copyRegular(source, destination, projectRoot) {
