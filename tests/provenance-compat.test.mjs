@@ -5,12 +5,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
-import { fixtureRelease, rewriteEvidence } from "./helpers/release-install-fixture.mjs";
-import { downloadLatest, materializeSchema1View, verifyRelease } from "../skills/efficiency-install-release/scripts/install-release.mjs";
-import { assetName, buildSchema1Artifact, canonicalJson, receiptForProvenance, SCHEMA1_PROVENANCE_NAME, sha256 } from "../skills/efficiency-install-release/scripts/release-format.mjs";
+import { fixtureRelease } from "./helpers/release-install-fixture.mjs";
+import { downloadLatest, verifyRelease } from "../skills/efficiency-install-release/scripts/install-release.mjs";
+import { assetName, canonicalJson, receiptForProvenance, SCHEMA1_PROVENANCE_NAME, sha256 } from "../skills/efficiency-install-release/scripts/release-format.mjs";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
-const upgradeScript = join(root, "skills/efficiency-install-release/scripts/upgrade-from-schema1.mjs");
 const scriptDirectory = join(root, "skills/efficiency-install-release/scripts");
 
 function workspace(t) {
@@ -19,16 +18,17 @@ function workspace(t) {
   return path;
 }
 
-function currentScripts() {
-  return Object.fromEntries(readdirSync(scriptDirectory).filter((name) => name.endsWith(".mjs")).map((name) => [
-    `skills/efficiency-install-release/scripts/${name}`,
-    readFileSync(join(scriptDirectory, name)),
-  ]));
-}
-
 function attachSchema1(directory) {
   const provenance = JSON.parse(readFileSync(join(directory, "provenance.json"), "utf8"));
-  const artifact = buildSchema1Artifact(provenance, readFileSync(join(directory, "RELEASE_NOTES.md"), "utf8"));
+  // Reconstruct a published sidecar in the test only. New releases have no bridge.
+  const notes = readFileSync(join(directory, "RELEASE_NOTES.md"), "utf8");
+  const old = structuredClone(provenance);
+  old.schema = 1;
+  delete old.targets.opencode;
+  old.published_assets = old.published_assets.filter((name) => !name.includes("-opencode-"));
+  old.receipt_sha256 = receiptForProvenance(old);
+  const bytes = canonicalJson(old);
+  const artifact = { bytes, notes: notes + "schema-1 provenance sha256: " + sha256(bytes) + "\n" };
   writeFileSync(join(directory, "RELEASE_NOTES.md"), artifact.notes);
   writeFileSync(join(directory, SCHEMA1_PROVENANCE_NAME), artifact.bytes);
   provenance.release_notes_sha256 = sha256(artifact.notes);
@@ -60,7 +60,7 @@ async function loadTagInstaller(t, tag) {
   return import(pathToFileURL(join(dir, "install-release.mjs")).href);
 }
 
-test("schema 1 updater rejects a schema 2 release and accepts the bound schema 1 view", async (t) => {
+test("schema 1 readers reject new releases while schema 2 readers retain valid old evidence", async (t) => {
   const temp = workspace(t);
   const fixture = fixtureRelease(join(temp, "source"));
   const historical = await loadTagInstaller(t, "v3.6.0");
@@ -74,19 +74,6 @@ test("schema 1 updater rejects a schema 2 release and accepts the bound schema 1
     assert.equal(fielded.verifyRelease(fixture.directory, host).provenance.targets[host].archive_sha256, schema2.targets[host].archive_sha256);
     assert.equal(verifyRelease(fixture.directory, host).provenance.version, "3.2.1");
   }
-  const view = join(temp, "schema1-view");
-  materializeSchema1View(fixture.directory, "cursor", view);
-  const verified = historical.verifyRelease(view, "cursor");
-  assert.equal(verified.provenance.schema, 1);
-  assert.equal(verified.provenance.targets.cursor.archive_sha256, schema2.targets.cursor.archive_sha256);
-  assert.equal(verified.provenance.targets.cursor.content_sha256, schema2.targets.cursor.content_sha256);
-  assert.equal(verified.provenance.targets.cursor.file_count, schema2.targets.cursor.file_count);
-  const home = join(temp, "home");
-  mkdirSync(home);
-  const installed = historical.installRelease(verified, { home });
-  assert.equal(installed.status, "installed");
-  assert.equal(JSON.parse(readFileSync(join(installed.destination, ".cursor-plugin/plugin.json"), "utf8")).version, "3.2.1");
-  assert.throws(() => materializeSchema1View(fixture.directory, "opencode", join(temp, "opencode-view")), /no OpenCode target/);
 });
 
 test("a tampered schema 1 artifact fails before installation", (t) => {
@@ -104,6 +91,13 @@ test("a tampered schema 1 artifact fails before installation", (t) => {
   assert.throws(() => verifyRelease(fixture.directory, "cursor"), /schema-1 provenance commitment does not match/);
 });
 
+test("a missing checksummed historical sidecar fails closed", (t) => {
+  const { directory } = fixtureRelease(join(workspace(t), "source"));
+  attachSchema1(directory);
+  rmSync(join(directory, SCHEMA1_PROVENANCE_NAME));
+  assert.throws(() => verifyRelease(directory, "codex"), /provenance\.schema1\.json/);
+});
+
 test("the v4.3.0 installer can update to a bundle with the renamed skill", async (t) => {
   const temp = workspace(t);
   const previous = fixtureRelease(join(temp, "previous"), "4.3.0");
@@ -114,10 +108,9 @@ test("the v4.3.0 installer can update to a bundle with the renamed skill", async
   historical.installRelease(historical.verifyRelease(previous.directory, "cursor"), { home });
   const verified = historical.verifyRelease(next.directory, "cursor");
   const installed = historical.installRelease(verified, { home });
-  const compatibilityEntry = join(installed.destination, "skills/install-new-release-from-repo/scripts/install-release.mjs");
-  const compatibility = await import(pathToFileURL(compatibilityEntry).href);
-  assert.equal(compatibility.verifyRelease(next.directory, "cursor").provenance.version, "5.0.0");
-  assert.match(execFileSync(process.execPath, [compatibilityEntry, "--help"], { encoding: "utf8" }), /Usage: node install-release.mjs/);
+  const current = join(installed.destination, "skills/efficiency-install-release/scripts/install-release.mjs");
+  assert.match(execFileSync(process.execPath, [current, "--help"], { encoding: "utf8" }), /Usage: node install-release.mjs/);
+  assert.ok(!readdirSync(join(installed.destination, "skills")).includes("install-new-release-from-repo"));
   assert.match(readFileSync(join(installed.destination, "skills/efficiency-install-release/SKILL.md"), "utf8"), /^name: efficiency-install-release$/m);
 });
 
@@ -135,7 +128,6 @@ test("unsupported provenance and its archive verifier are rejected before previe
   for (const [script, flags] of [
     [join(scriptDirectory, "install-release.mjs"), ["--dry-run"]],
     [join(scriptDirectory, "install-release.mjs"), ["--archive-sha256", sha256FromAnchor, "--confirm-local-source"]],
-    [upgradeScript, []],
   ]) {
     const result = spawnSync(process.execPath, [
       script, "--host", "cursor", "--home", home, "--release-dir", fixture.directory, ...flags,
@@ -146,56 +138,6 @@ test("unsupported provenance and its archive verifier are rejected before previe
     assert.doesNotMatch(result.stderr, /archive module was loaded/);
     assert.deepEqual(readdirSync(home), []);
   }
-});
-
-test("the bridge updates a real schema 1 installation without executing the downloaded installer", async (t) => {
-  const temp = workspace(t);
-  const oldRelease = fixtureRelease(join(temp, "old"), "3.6.0");
-  attachSchema1(oldRelease.directory);
-  const view = join(temp, "schema1-view");
-  materializeSchema1View(oldRelease.directory, "cursor", view);
-  const historical = await loadTagInstaller(t, "v3.6.0");
-  const home = join(temp, "home");
-  mkdirSync(home);
-  const previous = historical.installRelease(historical.verifyRelease(view, "cursor"), { home });
-  const manifestPath = join(previous.destination, ".cursor-plugin/plugin.json");
-  const fixture = fixtureRelease(join(temp, "source"), "6.1.0", {
-    extraFiles: {
-      ...currentScripts(),
-      "skills/efficiency-install-release/scripts/install-release.mjs": 'throw new Error("archive module was loaded");',
-    },
-  });
-  const preview = spawnSync(process.execPath, [
-    upgradeScript, "--host", "cursor", "--release-dir", fixture.directory, "--home", home,
-  ], { encoding: "utf8" });
-  assert.equal(preview.status, 0, preview.stderr);
-  const report = JSON.parse(preview.stdout);
-  assert.equal(report.status, "preview");
-  assert.equal(report.previous_version, "3.6.0");
-  assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).version, "3.6.0");
-  const applied = spawnSync(process.execPath, [
-    upgradeScript, "--host", "cursor", "--release-dir", fixture.directory, "--home", home, "--apply",
-    "--archive-sha256", report.archive_sha256, "--confirm-local-source",
-  ], { encoding: "utf8" });
-  assert.equal(applied.status, 0, applied.stderr);
-  assert.equal(JSON.parse(applied.stdout).status, "installed");
-  assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).version, "6.1.0");
-
-  attachSchema1(fixture.directory);
-  const committed = verifyRelease(fixture.directory, "cursor");
-  assert.equal(committed.provenance.schema, 2);
-  const broken = Buffer.from(readFileSync(join(fixture.directory, SCHEMA1_PROVENANCE_NAME)).toString("utf8").replace("geldmacher-efficiency", "geldmacher-efficiency-tampered"));
-  writeFileSync(join(fixture.directory, SCHEMA1_PROVENANCE_NAME), broken);
-  const sums = readFileSync(join(fixture.directory, "SHA256SUMS"), "utf8").replace(
-    new RegExp(`^[0-9a-f]{64}  ${SCHEMA1_PROVENANCE_NAME}$`, "m"),
-    `${sha256(broken)}  ${SCHEMA1_PROVENANCE_NAME}`,
-  );
-  writeFileSync(join(fixture.directory, "SHA256SUMS"), sums);
-  const rejected = spawnSync(process.execPath, [
-    upgradeScript, "--host", "cursor", "--release-dir", fixture.directory, "--home", home,
-  ], { encoding: "utf8" });
-  assert.equal(rejected.status, 1);
-  assert.match(rejected.stderr, /schema-1 provenance commitment does not match/);
 });
 
 test("latest download keeps the historical three-file set and also fetches a published schema 1 artifact", async (t) => {

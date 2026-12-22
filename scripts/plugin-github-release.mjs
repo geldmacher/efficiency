@@ -16,7 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PLUGIN_NAME, EXPECTED_REPOSITORY, PROVENANCE_SCHEMA, RELEASE_HOSTS, SCHEMA1_PROVENANCE_NAME, assertSchema1Commitment, buildSchema1Artifact, provenanceHosts, publishedAssetNames, releaseBundleNames, sha256, canonicalJson, assetName, receiptForProvenance, validateProvenance, exactKeys, shaField, contentSummary } from "./lib/release-format.mjs";
+import { PLUGIN_NAME, EXPECTED_REPOSITORY, PROVENANCE_SCHEMA, RELEASE_HOSTS, provenanceHosts, publishedAssetNames, releaseBundleNames, sha256, canonicalJson, assetName, receiptForProvenance, validateProvenance, exactKeys, shaField, contentSummary } from "./lib/release-format.mjs";
 import { releaseManifestPath } from "./lib/release-archive.mjs";
 import { buildPluginTargets } from "./build-plugin-targets.mjs";
 
@@ -330,6 +330,8 @@ function samePreparedSet(first, second) {
 
 function defaultReleaseGate(root, runner) {
   runChecked(runner, "npm", ["run", "release-check"], { cwd: root }, "npm run release-check");
+  runChecked(runner, "git", ["diff", "--check"], { cwd: root }, "git diff --check");
+  // Existing installed readers require the singular command field.
   return { command: "npm run release-check", result: "passed" };
 }
 
@@ -359,13 +361,6 @@ export function verifyPreparedRelease(directory, expectedReceipt) {
   }
   if (readFileSync(join(directory, "SHA256SUMS"), "utf8") !== checksumDocument(directory, checksumNames(provenance))) {
     throw new Error("SHA256SUMS differs from the prepared release files");
-  }
-  if (provenance.schema === 2) {
-    assertSchema1Commitment({
-      notes: readFileSync(join(directory, "RELEASE_NOTES.md")),
-      schema1Bytes: readFileSync(join(directory, SCHEMA1_PROVENANCE_NAME)),
-      schema2: provenance,
-    });
   }
   return { provenance, receipt: computedReceipt, paths: expectedReleasePaths(directory, provenance) };
 }
@@ -437,22 +432,7 @@ export function prepareRelease({
         root_directory: PLUGIN_NAME,
       };
     }
-    if (PROVENANCE_SCHEMA !== 2) {
-      throw new Error("provenance.json stays schema 2 so updaters from 3.11.0 onward can read it. A newer schema requires provenance.schema2.json and the bootstrap updater already shipped.");
-    }
-    const artifact = buildSchema1Artifact({
-      schema: PROVENANCE_SCHEMA,
-      kind: "github-release-provenance",
-      plugin: PLUGIN_NAME,
-      version: source.version,
-      tag: source.tag,
-      repository: source.repository,
-      source: { commit_sha: source.commit, tree_sha: source.tree, clean: true },
-      release_gate: { command: gate.command ?? "npm run release-check", result: "passed" },
-      targets,
-    }, snapshotNotes);
-    writeFileSync(join(staged, "RELEASE_NOTES.md"), artifact.notes);
-    writeFileSync(join(staged, SCHEMA1_PROVENANCE_NAME), artifact.bytes);
+    writeFileSync(join(staged, "RELEASE_NOTES.md"), snapshotNotes);
     const provenance = {
       schema: PROVENANCE_SCHEMA,
       kind: "github-release-provenance",
@@ -581,17 +561,28 @@ function verifyRemoteRelease(root, runner, directory, provenance, expectedHashes
   return view;
 }
 
-export function publishRelease(receipt, {
+// A separate publish invocation must recheck the bound checkout. The single
+// release transaction already gated and fingerprinted this exact candidate.
+export function publishRelease(receipt, options = {}) {
+  return publishPreparedRelease(receipt, options, true);
+}
+
+function publishPreparedRelease(receipt, {
   root = defaultRoot,
   releaseRoot = join(root, ".build", "releases"),
   runner = defaultRunner,
-} = {}) {
+}, recheck) {
   if (!/^[0-9a-f]{64}$/.test(receipt ?? "")) throw new Error("publish requires one lowercase SHA-256 receipt");
   const source = sourceState(resolve(root), runner, { requireClean: true, requireReleaseCut: true });
   const directory = releaseDirectory(releaseRoot, source.version);
   const prepared = verifyPreparedRelease(directory, receipt);
   const provenance = prepared.provenance;
   assertSourceBinding(source, provenance, "prepared release differs from the current repository");
+  if (recheck) {
+    defaultReleaseGate(resolve(root), runner);
+    const checked = sourceState(resolve(root), runner, { requireClean: true, requireReleaseCut: true });
+    assertSameSource(source, checked, "release gate drifted from the prepared source");
+  }
   const publicationDirectory = mkdtempSync(join(tmpdir(), "efficiency-release-publish-"));
   try {
     for (const name of releaseBundleNames(provenance)) copyFileSync(join(directory, name), join(publicationDirectory, name));
@@ -1059,7 +1050,7 @@ export function completeRelease({
   if (verifiedMain !== source.commit || verifiedTag !== source.commit) {
     throw new Error("atomic push did not bind origin/main and the release tag to the release commit");
   }
-  const published = publishRelease(prepared.receipt, { root: resolvedRoot, releaseRoot, runner });
+  const published = publishPreparedRelease(prepared.receipt, { root: resolvedRoot, releaseRoot, runner }, false);
   return {
     action: "release",
     status: published.status,

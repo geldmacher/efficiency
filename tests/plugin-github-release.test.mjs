@@ -205,6 +205,7 @@ function publicationRunner(prepared, {
   const queuedViews = [...views];
   const queuedTagCommits = tagCommits ? [...tagCommits] : null;
   const runner = (command, args, options = {}) => {
+    if (command === "npm" && args.join(" ") === "run release-check") return { status: 0, stdout: "", stderr: "" };
     calls.push([command, [...args]]);
     if (command === "git" && args[0] === "ls-remote") {
       const commit = queuedTagCommits?.length ? queuedTagCommits.shift() : tagCommit;
@@ -931,7 +932,6 @@ test("independent preparations produce byte-identical closed Cursor and Codex re
       `geldmacher-efficiency-cursor-v${version}.zip`,
       `geldmacher-efficiency-opencode-v${version}.zip`,
       "provenance.json",
-      "provenance.schema1.json",
     ]);
     for (const name of readdirSync(first.directory)) {
       assert.deepEqual(readFileSync(join(first.directory, name)), readFileSync(join(second.directory, name)), name);
@@ -942,7 +942,7 @@ test("independent preparations produce byte-identical closed Cursor and Codex re
     assert.equal(verified.provenance.release_gate.result, "passed");
     assert.equal(verified.provenance.schema, 2);
     assert.equal(verified.provenance.published_assets.includes("provenance.schema1.json"), false);
-    assert.match(readFileSync(join(first.directory, "RELEASE_NOTES.md"), "utf8"), /schema-1 provenance sha256: [0-9a-f]{64}\n$/);
+    assert.doesNotMatch(readFileSync(join(first.directory, "RELEASE_NOTES.md"), "utf8"), /schema-1 provenance sha256: [0-9a-f]{64}\n$/);
     for (const host of ["cursor", "codex", "opencode"]) {
       const entries = zipEntries(join(first.directory, first.provenance.targets[host].archive));
       assert.ok(entries.every((entry) => entry.name === `${PLUGIN_NAME}/` || entry.name.startsWith(`${PLUGIN_NAME}/`)));
@@ -1397,4 +1397,29 @@ test("release readiness aborts before the receive-pack probe when GitHub authent
   const { calls, runner } = readinessRunner({ authenticated: false, apiStatus: 1, apiStdout: "", apiStderr: "bad credentials" });
   assert.throws(() => assertGitHubReady("/tmp/readiness", runner), /GitHub authentication failed/);
   assert.equal(calls.some(([command, args]) => command === "git" && args[0] === "push"), false);
+});
+
+test("preparation and separate publication stop at either failed release check", (t) => {
+  const item = repositoryFixture();
+  t.after(() => rmSync(item.fixtureRoot, { recursive: true, force: true }));
+  const options = { root: item.repository, releaseRoot: join(item.fixtureRoot, "releases"), targetBuilder };
+  const prepared = prepareFixture(item);
+  const run = defaultRunner;
+  const checks = ["npm run release-check", "git diff --check"];
+  for (const fail of checks) {
+    for (const publish of [false, true]) {
+      const seen = [];
+      const runner = (command, args, settings) => {
+        const name = [command, ...args].join(" ");
+        assert.notEqual(command, "gh");
+        if (!checks.includes(name)) return run(command, args, settings);
+        seen.push(name);
+        return { status: name === fail ? 1 : 0, stdout: "", stderr: "fixture failure" };
+      };
+      assert.throws(() => publish
+        ? publishRelease(prepared.receipt, { ...options, runner })
+        : prepareRelease({ ...options, runner }), new RegExp(fail + " failed"));
+      assert.deepEqual(seen, checks.slice(0, checks.indexOf(fail) + 1));
+    }
+  }
 });
