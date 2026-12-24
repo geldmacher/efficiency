@@ -70,7 +70,7 @@ The installer registers `~/.config/opencode/geldmacher-efficiency/skills` and th
 For an optional independent check before preview, use the matching host and tag. The installer still verifies the release.
 
 ```sh
-archive="geldmacher-efficiency-cursor-v7.0.0.zip"
+archive="geldmacher-efficiency-cursor-v7.1.0.zip"
 
 verify_release_file() {
   file="$1"

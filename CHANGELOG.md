@@ -4,9 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 7.1.0
+
 ### Added
 
-- Add the portable `project-cleanup` skill (Codex display name `Project Cleanup`) across all four targets (Agent Plugins, Grok Build, Codex, and OpenCode 2.1.2) for read-only weekly Cleaner-Bot audits and on-demand single-repository hygiene. Covers local Git worktrees, GitHub and GitLab local/remote branch cleanup with squash-merge PR/MR verification, stale open PR/MR triage (`>= 21 days` default), old logs (`>= 14 days` default), non-Git disk hogs in old worktrees (`>= 50 MB` default), stale tests (reusing `test-surface.md`), obsolete or broken agent artifacts, cross-host instruction contradictions (handing off active redesign to `context-optimization`), owner-split state (`internal/cleanup/` or `~/.config/geldmacher-efficiency/project-cleanup/`, untracked `<git-common-dir>/cleanup-candidates.json` for `worktree + branch` post-merge markers, optional `.agents/cleanup-ignore.json`), hard Tier 0 taboos with live pre-deletion re-verification, dedicated cleanup PRs with CI proof for repository-content edits, and week-over-week value proof.
+- Add `project-cleanup` (Project Cleanup in Codex) to Agent Plugins, Grok Build, Codex, and OpenCode. Ask for a read-only review of worktrees, branches, old logs, large build directories, stale tests, and conflicting agent instructions. Weekly audits can compare findings across projects and never delete files or branches.
+- On-demand cleanup requires approval for each item. The skill checks ignored files such as `.env`, verifies squash merges against the original GitHub PR or GitLab MR commit, and limits remote deletion to the exact approved commit. Repository edits go into a dedicated cleanup pull request with passing CI.
 
 ## 7.0.0
 
