@@ -567,3 +567,78 @@ test("CI and local development use the same release gate", () => {
   assert.equal(scripts["release-check"], "npm run measure:context && npm run validate && npm run check:links && npm test");
   assert.match(read(".github/workflows/validate.yml"), /run: npm run release-check/);
 });
+
+test("project-cleanup stays a concise read-only router with boundaries and safety invariants", () => {
+  const entrypoint = read("skills/project-cleanup/SKILL.md");
+  const gitHygiene = read("skills/project-cleanup/references/git-and-local-hygiene.md");
+  const repoHygiene = read("skills/project-cleanup/references/repo-content-hygiene.md");
+  const reporting = read("skills/project-cleanup/references/reporting-and-state.md");
+
+  assert.ok(body(entrypoint).split(/\s+/).length <= 400, "project-cleanup SKILL.md must stay a short router");
+  for (const reference of ["git-and-local-hygiene", "repo-content-hygiene", "reporting-and-state"]) {
+    assert.ok(entrypoint.includes(`(references/${reference}.md)`), `missing branch: ${reference}`);
+  }
+  assert.match(entrypoint, /strictly read-only/i);
+  assert.match(entrypoint, /Weekly Cleaner-Bot mode.*Unconditionally read-only/i);
+  assert.match(entrypoint, /explicit per-item user approval/i);
+  assert.match(entrypoint, /dedicated cleanup branch.*dedicated cleanup pull request.*CI proof/is);
+
+  // Hard taboos and stale-marker re-verification invariant
+  for (const taboo of [/uncommitted or unsaved changes/i, /ignored files/i, /unpushed commits/i, /Open PRs or MRs/i, /protection list/i]) {
+    assert.match(entrypoint, taboo);
+    assert.match(reporting, taboo);
+  }
+  assert.match(reporting, /Stale-marker safety invariant/i);
+  assert.match(reporting, /overrides the marker.*taboo-blocked.*refuses deletion/is);
+
+  assert.match(gitHygiene, />= 21 days/);
+  assert.match(gitHygiene, />= 14 days/);
+  assert.match(gitHygiene, />= 50 MB/);
+  assert.match(gitHygiene, /Avoid double-counting/i);
+  assert.match(gitHygiene, /Remote deletion of merged or closed branches.*explicit per-item user approval/is);
+
+  // Repository-content hygiene, DRY reuse of test-surface, and cross-skill handoffs
+  assert.match(repoHygiene, /\(\.\.\/\.\.\/efficiency\/references\/test-surface\.md\)/);
+  assert.doesNotMatch(repoHygiene, /answer four questions|returns nothing or an empty or default value/i);
+  assert.match(repoHygiene, /dedicated cleanup branch.*dedicated cleanup pull request.*CI proof/is);
+  assert.match(repoHygiene, /Factual contradictions/i);
+  assert.match(repoHygiene, /Drifted verbatim or mirror duplicates/i);
+  assert.match(repoHygiene, /\(\.\.\/\.\.\/context-optimization\/SKILL\.md\)/);
+  assert.match(repoHygiene, /\(\.\.\/\.\.\/rtk-filter-design\/SKILL\.md\)/);
+  assert.match(read("skills/context-optimization/SKILL.md"), /`project-cleanup`/);
+  assert.match(read("skills/efficiency/SKILL.md"), /`project-cleanup`/);
+
+  // Owner-split state, post-merge worktree+branch marker, protection expiry, and value proof
+  assert.match(reporting, /internal\/cleanup\//);
+  assert.match(reporting, /~\/\.config\/geldmacher-efficiency\/project-cleanup\//);
+  assert.match(reporting, /<git-common-dir>\/cleanup-candidates\.json/);
+  assert.match(reporting, /\.agents\/cleanup-ignore\.json/);
+  assert.match(reporting, /"worktreePath"/);
+  assert.match(reporting, /"branch"/);
+  assert.match(reporting, /reviewAfter.*never auto-delete/is);
+  assert.match(reporting, /Estimated reclaimable disk space/i);
+  assert.match(reporting, /carried_over_from_last_week/);
+  assert.match(reporting, /new_this_week/);
+  assert.match(reporting, /resolved_since_last_week/);
+  assert.match(reporting, /Baseline run \(no previous weekly snapshot available\)/);
+  assert.match(reporting, /N protected items skipped/);
+});
+
+test("project-cleanup checks the candidate's files and commit and leases remote deletion", () => {
+  const guide = read("skills/project-cleanup/references/git-and-local-hygiene.md");
+  assert.match(guide, /git --no-optional-locks -C "\$worktree" status --porcelain=v1 -z --untracked-files=all --ignored --ignore-submodules=none/);
+  assert.match(guide, /Block on local data .*\.env.*unknown value/);
+  assert.match(guide, /Never rely on `git branch --merged` alone/i);
+  assert.match(guide, /git rev-list --count "\$upstream_oid\.\.\$candidate_oid"/);
+  assert.doesNotMatch(guide, /@\{u\}\.\.HEAD|glab mr list --state/);
+  assert.match(guide, /gh pr list --state all --head "\$branch".*headRefOid/);
+  assert.match(guide, /glab mr list --all --source-branch "\$branch" --output json/);
+  assert.match(guide, /missing or deleted upstream, skip this count/);
+  assert.match(guide, /Exit 1 requires an exact candidate commit match to the verified PR\/MR source head/);
+  assert.match(guide, /squash or rebase merges compare the original head SHA/);
+  assert.match(guide, /failed checks, mark the result `unverified` and the candidate `taboo-blocked`/);
+  assert.deepEqual(guide.match(/git push [^`]+/g), [
+    'git push --force-with-lease="refs/heads/$branch:$verified_oid" "$remote" ":refs/heads/$branch"',
+  ]);
+  assert.match(guide, /lease fails, stop and require a new review and approval/);
+});

@@ -5,7 +5,7 @@ description: Use when the user asks to review or simplify code or a design, asse
 
 # Efficiency
 
-Handle simple questions, translations and shorter restatements directly. Leave ordinary coding to host guidance. For agent instructions use `context-optimization`. For RTK work use `rtk-setup` or `rtk-filter-design`.
+Handle simple questions, translations and shorter restatements directly. Leave ordinary coding to host guidance. For agent instructions use `context-optimization`. For project or workspace cleanup use `project-cleanup`. For RTK work use `rtk-setup` or `rtk-filter-design`.
 
 Read [human communication](references/human-communication.md) before replying. Load only matching branches and read each reference once per task.
 

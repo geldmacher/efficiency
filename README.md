@@ -71,6 +71,7 @@ Give your agent the task you want completed. In Grok Build, or once the optional
 | A change seems unnecessarily complex | Ask `efficiency` for a [focused review](docs/usage.md#review-or-simplify-code). |
 | Effort or useful checks are unclear | Ask `efficiency` to [assess the work](docs/usage.md#keep-debugging-and-repeated-work-focused) or [plan verification](docs/usage.md#choose-what-to-check). |
 | Project instructions are hard to follow | Ask `context-optimization` to [review the instructions](docs/usage.md#improve-agent-instructions). |
+| Worktrees, old branches, logs, or stale artifacts accumulate | Ask `project-cleanup` for a [read-only cleanup proposal](docs/usage.md#clean-up-workspace-leftovers-and-repository-hygiene). |
 | Terminal output is extensive | Optionally ask `rtk-setup` to [check RTK integration](docs/usage.md#reduce-terminal-output-with-rtk-optional). |
 
 The [usage guide](docs/usage.md) has copyable requests for both apps, expected results, and next steps. Efficiency keeps agreed requirements and necessary checks intact. Optional **RTK** reduces terminal output; that alone does not establish lower total task cost.

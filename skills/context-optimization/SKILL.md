@@ -5,7 +5,7 @@ description: Optimize agent context in AGENTS.md, rules, skills, commands, and r
 
 # Context Optimization
 
-Use this skill when the request concerns the context sources themselves, including skill descriptions and loading conditions. Use `efficiency` for overall task effort or code simplicity. A request to shorten one human-facing answer does not require a context audit.
+Use this skill when the request concerns the context sources themselves, including skill descriptions and loading conditions. Use `efficiency` for overall task effort or code simplicity. Use `project-cleanup` for workspace leftovers, obsolete artifacts, dead references, and cross-host instruction contradiction triage. A request to shorten one human-facing answer does not require a context audit.
 
 Before writing a user-facing result, read [the human communication contract](../efficiency/references/human-communication.md) once per task, unless it is already loaded. Identify the affected context sources.
 

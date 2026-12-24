@@ -448,6 +448,7 @@ test("Codex labels public skills and Cursor rejects duplicate command aliases", 
     const expected = {
       "context-optimization": "Context Optimization",
       "efficiency": "Efficiency",
+      "project-cleanup": "Project Cleanup",
       "rtk-filter-design": "RTK Filter Design",
       "rtk-setup": "RTK Setup",
       "rtk-update": "RTK Update",
