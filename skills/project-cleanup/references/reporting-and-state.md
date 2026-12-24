@@ -1,6 +1,6 @@
 # Reporting, Safety Tiers, and State
 
-Load this reference when formatting findings, enforcing safety tiers, managing owner-split state (snapshots, protection lists, post-merge markers), or producing week-over-week value proof (*Nutzennachweis*).
+Load this reference when formatting findings, enforcing safety tiers, managing owner-split state (snapshots, protection lists, post-merge markers), or producing week-over-week value proof.
 
 ## Safety tiers and hard taboos
 
@@ -37,7 +37,7 @@ Every reported finding must carry these fields:
 - `risk`: concrete impact if removed or left unaddressed, plus any unverified gap (for example forge access unavailable).
 - `recommendation`: exact next step (delete after explicit approval, open dedicated cleanup PR, hand off to `context-optimization` or `rtk-filter-design`, or manual triage).
 
-## Value proof (*Nutzennachweis*) contract
+## Value proof contract
 
 Lead every cleanup report with a compact summary block:
 

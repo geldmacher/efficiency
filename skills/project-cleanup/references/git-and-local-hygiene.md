@@ -17,6 +17,7 @@ All thresholds are defaults and can be overridden per run or in runner configura
    - Run `git -C <worktree-path> status --porcelain` and check for staged changes, unstaged changes, untracked files, or dirty submodules.
    - Check the worktree's Git directory for active operations (`MERGE_HEAD`, `REBASE_HEAD`, `CHERRY_PICK_HEAD`, `BISECT_LOG`, `rebase-merge/`, `rebase-apply/`).
    - If any change, untracked file, dirty submodule, active operation, or unreadable path is found, classify the worktree as `taboo-blocked` (Tier 0).
+   - A clean secondary worktree whose checked-out branch or detached `HEAD` still has unpushed commits, an unverified merge status, or an open PR or MR is not redundant and remains `taboo-blocked` (Tier 0).
 3. Cross-reference post-merge markers in `<git-common-dir>/cleanup-candidates.json` (see [reporting and state](reporting-and-state.md)). Markers are discovery hints only; live Tier 0 checks always override a stale marker if the worktree was reused or modified.
 
 ## 2. Local branches and squash-merge verification
@@ -49,6 +50,7 @@ Never rely on `git branch --merged` alone: squash merges and rebase merges creat
 1. Inspect bounded, project-local log locations only (such as `logs/`, `*.log`, and local debug or test log artifacts) older than the age threshold (default `>= 14 days`).
 2. Record modification age, size, and whether the file is tracked in Git (`git ls-files`).
 3. Never propose deleting Git-tracked test fixtures, active or open log files, or files outside the project root.
+4. Handle an accidentally Git-tracked old log that is not a test fixture as a Tier 3 repository-content cleanup PR rather than a local Tier 2 deletion, because a local deletion would dirty the working tree.
 
 ## 5. Non-Git disk hogs in old or redundant worktrees
 
