@@ -6,7 +6,7 @@ Load this reference when formatting findings, enforcing safety tiers, managing o
 
 | Tier | Applies to | Default / Weekly Cleaner-Bot | On-demand after explicit approval |
 | --- | --- | --- | --- |
-| **Tier 0 — Hard Taboo (Blocked)** | Worktrees with uncommitted or unsaved changes (staged, unstaged, untracked, dirty submodules, active merge/rebase/cherry-pick/bisect); branches with unpushed commits or unverified merge status; **open PRs or MRs**; default, protected, or release branches; protection-list entries. | Report only as `taboo-blocked` (with reason), `triage-only` (stale open PRs/MRs), or suppressed count (protection list). | **Never auto-deleted or auto-closed.** User must resolve manually first (commit/stash/push, close PR/MR, or remove protection). |
+| **Tier 0 — Hard Taboo (Blocked)** | Worktrees with uncommitted or unsaved changes (staged, unstaged, untracked, dirty submodules, active merge/rebase/cherry-pick/bisect) or ignored files of unknown value or without a reproducible source. Branches with unpushed commits or unverified merge status, **open PRs or MRs**, default, protected, or release branches, and protection-list entries. | Report only as `taboo-blocked` (with reason), `triage-only` (stale open PRs/MRs), or suppressed count (protection list). | **Never auto-deleted or auto-closed.** User must resolve manually first (commit/stash/push, close PR/MR, or remove protection). |
 | **Tier 1 — Read-Only Proposal (Default)** | All weekly Cleaner-Bot runs and all initial on-demand single-repository runs. | Full discovery, evidence, risk assessment, disk estimate, and week-over-week comparison. Zero target mutations. | N/A |
 | **Tier 2 — Local / Remote Git & Disk Cleanup** | Clean redundant worktrees (including their non-Git disk hogs), merged or closed local branches (including verified squash merges), old logs (`>= 14 days`), standalone non-Git disk hogs (`>= 50 MB`), and merged or closed remote branches. | Propose with exact target, evidence, risk, and reclaimable size. | Delete **only explicitly approved items** after fresh live Tier 0 taboo and PR/MR re-verification immediately before each delete. |
 | **Tier 3 — Repository Content Cleanup PR** | Stale tests, obsolete skills/rules/commands/subagents, dead or broken references, obsolete duplicate instruction copies. | Propose with file/line evidence, risk, and PR or handoff scope. | Create a **dedicated cleanup branch and pull request** scoped only to approved items, verified with **CI proof** (required checks passing). Never bundle into feature work or commit directly to `main`. |
@@ -33,7 +33,7 @@ Every reported finding must carry these fields:
 - `category`: `worktree` | `local-branch` | `remote-branch` | `stale-pr` | `old-log` | `disk-hog` | `stale-test` | `obsolete-agent-artifact` | `dead-reference` | `instruction-contradiction`.
 - `target`: exact repository, path, worktree, branch, or PR/MR URL.
 - `safety_tier`: `taboo-blocked` | `triage-only` | `local-approval-needed` | `repo-pr-needed`.
-- `evidence`: exact observed command or tool fact (for example PR merge method and date, `git status --porcelain` empty, `du -sk` size, or missing link target at file:line).
+- `evidence`: exact observed command or tool fact (for example PR merge method and date, verified branch SHA, ignored-file inventory, `du -sk` size, or missing link target at file:line).
 - `risk`: concrete impact if removed or left unaddressed, plus any unverified gap (for example forge access unavailable).
 - `recommendation`: exact next step (delete after explicit approval, open dedicated cleanup PR, hand off to `context-optimization` or `rtk-filter-design`, or manual triage).
 
@@ -72,7 +72,7 @@ No plugin hooks or background daemons are used. Record merged candidates on dema
 }
 ```
 
-**Stale-marker safety invariant:** A marker accelerates discovery only. Before proposing or executing deletion, always re-verify live `git status`, active Git operations, unpushed commits, and PR/MR state. If a marked worktree or branch gained uncommitted changes, unpushed commits, or a reopened PR/MR, live verification overrides the marker, transitions the item back to `taboo-blocked`, and refuses deletion. When no marker exists (such as a Web UI merge), live Git and forge checks still discover the candidate.
+**Stale-marker safety invariant:** A marker accelerates discovery only. Before proposing or executing deletion, repeat the [live worktree, branch and forge checks](git-and-local-hygiene.md). If a marked worktree or branch gained uncommitted changes, ignored local data, unpushed commits, or a reopened PR/MR, live verification overrides the marker, transitions the item back to `taboo-blocked`, and refuses deletion. When no marker exists (such as a Web UI merge), live Git and forge checks still discover the candidate.
 
 ## Protection list schema
 

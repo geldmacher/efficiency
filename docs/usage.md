@@ -204,7 +204,7 @@ $geldmacher-efficiency:project-cleanup Inspect this repository for cleanup candi
 
 **Result:** a strictly read-only cleanup proposal leading with estimated reclaimable disk space, week-over-week carried-over findings (when a prior snapshot exists), protected items skipped, and structured findings with exact evidence and risk. Default overridable thresholds are `>= 21 days` without activity for stale open PRs/MRs (`triage-only`), `>= 14 days` for old logs, and `>= 50 MB` for standalone non-Git disk hogs.
 
-Hard taboos are never auto-deleted or auto-closed: worktrees with uncommitted or unsaved changes, branches with unpushed commits or unverified merge status, open PRs/MRs, default/protected/release branches, and protection-list entries.
+Cleanup blocks removal of worktrees with uncommitted changes or ignored local data such as `.env`. Only ignored outputs that can be regenerated may be included in an approved worktree removal. Branches with unpushed commits or unverified merge status, open PRs/MRs, default/protected/release branches, and protection-list entries remain protected. Remote deletion is tied to the exact approved commit. If the branch advances, cleanup stops for fresh review and approval.
 
 **Post-merge marking:** after merging a PR or MR, you can record both worktree and branch as a local candidate in `<git-common-dir>/cleanup-candidates.json` (untracked):
 

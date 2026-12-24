@@ -584,18 +584,13 @@ test("project-cleanup stays a concise read-only router with boundaries and safet
   assert.match(entrypoint, /dedicated cleanup branch.*dedicated cleanup pull request.*CI proof/is);
 
   // Hard taboos and stale-marker re-verification invariant
-  for (const taboo of [/uncommitted or unsaved changes/i, /unpushed commits/i, /Open PRs or MRs/i, /protection list/i]) {
+  for (const taboo of [/uncommitted or unsaved changes/i, /ignored files/i, /unpushed commits/i, /Open PRs or MRs/i, /protection list/i]) {
     assert.match(entrypoint, taboo);
     assert.match(reporting, taboo);
   }
   assert.match(reporting, /Stale-marker safety invariant/i);
   assert.match(reporting, /overrides the marker.*taboo-blocked.*refuses deletion/is);
 
-  // Squash-merge detection via GitHub and GitLab PR/MR status plus unverified fallback
-  assert.match(gitHygiene, /Never rely on `git branch --merged` alone/i);
-  assert.match(gitHygiene, /gh pr list --state all/);
-  assert.match(gitHygiene, /glab mr list --state all/);
-  assert.match(gitHygiene, /mark squash\/rebase merge status as `unverified`.*`taboo-blocked`/is);
   assert.match(gitHygiene, />= 21 days/);
   assert.match(gitHygiene, />= 14 days/);
   assert.match(gitHygiene, />= 50 MB/);
@@ -627,4 +622,23 @@ test("project-cleanup stays a concise read-only router with boundaries and safet
   assert.match(reporting, /resolved_since_last_week/);
   assert.match(reporting, /Baseline run \(no previous weekly snapshot available\)/);
   assert.match(reporting, /N protected items skipped/);
+});
+
+test("project-cleanup checks the candidate's files and commit and leases remote deletion", () => {
+  const guide = read("skills/project-cleanup/references/git-and-local-hygiene.md");
+  assert.match(guide, /git --no-optional-locks -C "\$worktree" status --porcelain=v1 -z --untracked-files=all --ignored --ignore-submodules=none/);
+  assert.match(guide, /Block on local data .*\.env.*unknown value/);
+  assert.match(guide, /Never rely on `git branch --merged` alone/i);
+  assert.match(guide, /git rev-list --count "\$upstream_oid\.\.\$candidate_oid"/);
+  assert.doesNotMatch(guide, /@\{u\}\.\.HEAD|glab mr list --state/);
+  assert.match(guide, /gh pr list --state all --head "\$branch".*headRefOid/);
+  assert.match(guide, /glab mr list --all --source-branch "\$branch" --output json/);
+  assert.match(guide, /missing or deleted upstream, skip this count/);
+  assert.match(guide, /Exit 1 requires an exact candidate commit match to the verified PR\/MR source head/);
+  assert.match(guide, /squash or rebase merges compare the original head SHA/);
+  assert.match(guide, /failed checks, mark the result `unverified` and the candidate `taboo-blocked`/);
+  assert.deepEqual(guide.match(/git push [^`]+/g), [
+    'git push --force-with-lease="refs/heads/$branch:$verified_oid" "$remote" ":refs/heads/$branch"',
+  ]);
+  assert.match(guide, /lease fails, stop and require a new review and approval/);
 });
