@@ -17,6 +17,7 @@ Call a skill when you want a focused review, assessment, or change text. A **ski
 | Choose useful checks without unnecessary work | [Plan verification](#choose-what-to-check) | `efficiency` |
 | Improve a bug investigation or repeated work | [Keep work focused](#keep-debugging-and-repeated-work-focused) | `efficiency` |
 | Remove duplicated agent instructions | [Improve context](#improve-agent-instructions) | `context-optimization` |
+| Audit leftovers, merged branches, disk hogs, or stale artifacts | [Clean up projects](#clean-up-workspace-leftovers-and-repository-hygiene) | `project-cleanup` |
 | Explain a change clearly | [Write a change summary](#explain-a-change-clearly) | `efficiency` |
 | Reduce noisy terminal output | [Use RTK](#reduce-terminal-output-with-rtk-optional) | `rtk-setup`, `rtk-update`, `rtk-filter-design` |
 | Make concise responses and simple code changes a lasting preference | [Set up persistent guidance](#make-clear-responses-a-lasting-preference) | `response-simplicity-setup` in Codex |
@@ -27,7 +28,7 @@ In **Grok Build**, type `/` followed by the skill name. In **Codex**, use `$geld
 
 Natural-language requests such as “Review this refactor for complexity” or “Find duplicated instructions in AGENTS.md” can also select the matching skill. Selection depends on your app and the task. Name the skill explicitly when you want to make your choice clear.
 
-On Grok Build and OpenCode, `rtk-update` loads only when you invoke them by name. Codex still selects it from the request, because Codex does not read `disable-model-invocation`.
+On Grok Build and OpenCode, `efficiency-install-release` and `rtk-update` load only when you invoke them by name. Codex still selects them from the request, because Codex does not read `disable-model-invocation`.
 
 ## Review or simplify code
 
@@ -176,6 +177,54 @@ $geldmacher-efficiency:context-optimization Consolidate the duplicated test inst
 ```
 
 This requests that specific consolidation while preserving required checks and applicable approval rules.
+
+## Clean up workspace leftovers and repository hygiene
+
+**When:** local worktrees, merged or closed branches (including squash merges), old logs, non-Git disk hogs (`node_modules`, build caches), stale tests, obsolete or broken agent artifacts, or cross-host instruction contradictions accumulate in a repository, or when running a weekly multi-project Cleaner-Bot audit.
+
+### On-demand single-repository audit
+
+**Grok Build:**
+
+```text
+/project-cleanup Inspect this repository for redundant worktrees, merged or closed local and remote branches, old logs, non-Git disk hogs, stale tests, obsolete or broken agent artifacts, and instruction contradictions. Propose findings without deleting anything.
+```
+
+**Codex:**
+
+```text
+$geldmacher-efficiency:project-cleanup Inspect this repository for cleanup candidates without deleting anything.
+```
+
+**OpenCode:**
+
+```text
+@project-cleanup Inspect this repository for cleanup candidates without deleting anything.
+```
+
+**Result:** a strictly read-only cleanup proposal leading with estimated reclaimable disk space, week-over-week carried-over findings (when a prior snapshot exists), protected items skipped, and structured findings with exact evidence and risk. Default overridable thresholds are `>= 21 days` without activity for stale open PRs/MRs (`triage-only`), `>= 14 days` for old logs, and `>= 50 MB` for standalone non-Git disk hogs.
+
+Hard taboos are never auto-deleted or auto-closed: worktrees with uncommitted or unsaved changes, branches with unpushed commits or unverified merge status, open PRs/MRs, default/protected/release branches, and protection-list entries.
+
+**Post-merge marking:** after merging a PR or MR, you can record both worktree and branch as a local candidate in `<git-common-dir>/cleanup-candidates.json` (untracked):
+
+```text
+/project-cleanup Mark worktree /path/to/wt and branch feat/x as merged (PR #42, squash) for future cleanup.
+```
+
+**Next:** approve specific local or merged/closed remote branch deletions so `project-cleanup` re-verifies all hard taboos live immediately before deleting only the approved items. For approved repository-content removals or repairs (stale tests, obsolete agent artifacts, dead references, drifted duplicate mirrors), execute them in a dedicated cleanup branch and pull request with CI proof. Active instruction restructuring hands off to `context-optimization`.
+
+### Weekly Cleaner-Bot audit (multi-project, strictly read-only)
+
+```text
+Use `project-cleanup` in weekly read-only mode across active projects:
+[list of project paths or repositories].
+State directory: <runner-state-dir>.
+Apply the protection list, compare against last week's snapshot for value proof,
+and propose local cleanups and repo-content cleanup PRs without changing any repository.
+```
+
+Cleaner-Bot mode never deletes local or remote items and never opens pull requests autonomously. Weekly snapshots and the cross-project protection list live in runner-owned state outside target repositories (such as Agent Store `internal/cleanup/` or `~/.config/geldmacher-efficiency/project-cleanup/`); optional team-shared repo exclusions live in `.agents/cleanup-ignore.json`.
 
 ## Explain a change clearly
 
@@ -341,15 +390,15 @@ A short task-focus principle applies through the Grok Build rule and configured 
 
 | App or component | Support |
 | --- | --- |
-| Grok Build desktop (formerly Cursor) | Six skills, matching slash commands, two optional auditors, and the response rule. The host key and install path stay `cursor` and `~/.cursor/plugins/local/geldmacher-efficiency`. |
-| Codex with plugin support | The same six skills, plus `response-simplicity-setup`. |
-| OpenCode 2.1.2 (`@opencode/cli`) | The same six skills, each callable as `@name` or `/name`. No global instruction file and no OpenCode 1.x support. |
+| Grok Build desktop (formerly Cursor) | Seven skills, matching slash commands, two optional auditors, and the response rule. The host key and install path stay `cursor` and `~/.cursor/plugins/local/geldmacher-efficiency`. |
+| Codex with plugin support | The same seven skills, plus `response-simplicity-setup`. |
+| OpenCode 2.1.2 (`@opencode/cli`) | The same seven skills, each callable as `@name` or `/name`. No global instruction file and no OpenCode 1.x support. |
 | Grok Build Terminal UI (`grok`) | Not a release host. It loads `.grok/plugins/` and `~/.grok/plugins/`. This package does not install there. |
-| Other Agent Plugins v1 clients | Six portable skills; app-specific integration must be verified for that client. The release installer supports Grok Build (`cursor`), Codex, and OpenCode 2.1.2. |
+| Other Agent Plugins v1 clients | Seven portable skills; app-specific integration must be verified for that client. The release installer supports Grok Build (`cursor`), Codex, and OpenCode 2.1.2. |
 | Development tools | Node.js 22 or newer. See [installation requirements](installation.md#before-you-start). |
 | Optional RTK integration | Grok Build desktop still uses RTK's Cursor hook command `rtk hook cursor`. Codex hooks or instructions depend on the installed RTK version. OpenCode uses RTK's separate global plugin (`rtk init -g --opencode`, which also sets up the accompanying agent). Verify the installed RTK version and active host runtime after updates; processor checks alone do not certify live compatibility. Linux deb, rpm, and aarch64 packages from RTK 1.2.0 are static musl builds. From RTK 1.2.1 the OpenCode plugin resolves the `rtk` the spawned shell will run: OpenCode's `PATH` before `RTK_BIN`, then standard install directories, and it appends that directory to the shell `PATH`. |
 
-The five shared skills are `efficiency`, `context-optimization`, `rtk-setup`, `rtk-update`, and `rtk-filter-design`. Broad version compatibility is not certified; release records state the versions actually tested.
+The seven portable skills are `context-optimization`, `efficiency`, `efficiency-install-release`, `project-cleanup`, `rtk-filter-design`, `rtk-setup`, and `rtk-update` (`efficiency-install-release` and `rtk-update` load only on explicit invocation in Grok Build and OpenCode). Broad version compatibility is not certified; release records state the versions actually tested.
 
 ## Troubleshooting
 

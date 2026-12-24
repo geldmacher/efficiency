@@ -67,10 +67,10 @@ A **target** is a package prepared for one plugin format. `npm run build:targets
 
 | Target | Output | Surface |
 | --- | --- | --- |
-| Agent Plugins v1 | `.build/plugins/agent-plugins/geldmacher-efficiency` | Root `plugin.json` and exactly six portable skills |
-| Grok Build desktop (`cursor`) | `.build/plugins/cursor/geldmacher-efficiency` | `.cursor-plugin/plugin.json`, six skills, commands, agents, and rule |
-| Codex | `.build/plugins/codex/geldmacher-efficiency` | Codex manifest, six portable skills, the Codex-only setup skill, and generated response `AGENTS.md` |
-| OpenCode 2.1.2 | `.build/plugins/opencode/geldmacher-efficiency` | OpenCode manifest, the same six skills, and one generated command per skill |
+| Agent Plugins v1 | `.build/plugins/agent-plugins/geldmacher-efficiency` | Root `plugin.json` and exactly seven portable skills |
+| Grok Build desktop (`cursor`) | `.build/plugins/cursor/geldmacher-efficiency` | `.cursor-plugin/plugin.json`, seven skills, commands, agents, and rule |
+| Codex | `.build/plugins/codex/geldmacher-efficiency` | Codex manifest, seven portable skills, the Codex-only setup skill, and generated response `AGENTS.md` |
+| OpenCode 2.1.2 | `.build/plugins/opencode/geldmacher-efficiency` | OpenCode manifest, the same seven skills, and one generated command per skill |
 
 Each installable package contains only runtime components, `LICENSE`, `docs/installation.md` (referenced by `efficiency-install-release`), and manifest-referenced `assets/logo.svg` in Grok Build and Codex; colocated `*.test.*` files, repository documentation (`README.md`, `CHANGELOG.md`, `docs/usage.md`), development guides, runtime procedures, historical receipts, and other artwork remain in this repository. The vendored Agent Plugins schema is included only in the portable target. npm is development tooling, not a supported distribution package.
 
